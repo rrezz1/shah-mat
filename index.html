@@ -1,0 +1,1310 @@
+<!DOCTYPE html>
+<html lang="en" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SHAH-MAT — Head-to-Head Chess League</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { background-color: #060913; color: #e2e8f0; }
+    .glass { background: rgba(15, 23, 42, 0.78); backdrop-filter: blur(12px); }
+    .matrix-cell { min-width: 78px; transition: transform 0.12s ease, background-color 0.15s ease; }
+    .matrix-cell:hover { transform: scale(1.03); }
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: #0b1120; }
+    ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
+    ::-webkit-scrollbar-thumb:hover { background: #334155; }
+
+    /* Mobile-first refinements */
+    html { scroll-behavior: smooth; }
+    button, select, input { -webkit-tap-highlight-color: transparent; }
+    button, select { touch-action: manipulation; }
+    .mobile-scroll { scrollbar-width: none; }
+    .mobile-scroll::-webkit-scrollbar { display: none; }
+    .range-btn, .tab-btn { min-height: 42px; white-space: nowrap; }
+    #archiveRangeSlider { accent-color: #34d399; width: 100%; height: 30px; cursor: pointer; }
+    #tab-leaderboard .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    #leaderboardBody { min-width: 820px; }
+    .podium-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(82%, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 12px; }
+    .podium-track::-webkit-scrollbar { display:none; }
+    .podium-track > div { scroll-snap-align: start; min-width: 0; }
+    .menu-toggle { display: none; }
+    .mobile-menu-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,.68); opacity: 0; visibility: hidden; transition: .22s ease; }
+    .mobile-menu { position: fixed; z-index: 61; top: 0; right: 0; width: min(86vw, 360px); height: 100dvh; padding: 22px 18px calc(24px + env(safe-area-inset-bottom)); background: #0b1220; border-left: 1px solid #263449; transform: translateX(105%); transition: transform .24s ease; overflow-y: auto; box-shadow: -18px 0 50px rgba(0,0,0,.35); }
+    body.menu-open .mobile-menu { transform: translateX(0); }
+    body.menu-open .mobile-menu-backdrop { opacity: 1; visibility: visible; }
+    .mobile-menu-links { display: grid; gap: 8px; }
+    .mobile-menu-links button { display:flex; align-items:center; gap:13px; width:100%; min-height:48px; padding:0 13px; border:1px solid #263449; border-radius:13px; background:#111c2d; color:#e2e8f0; text-align:left; font-size:13px; font-weight:600; }
+    .mobile-menu-links button i { width:18px; color:#34d399; text-align:center; }
+    #menuArchiveSlider { accent-color:#34d399; height:32px; cursor:pointer; }
+    @media (max-width: 640px) {
+      body.mobile-section-view .mobile-overview,
+      body.mobile-section-view .mobile-period-winners,
+      body.mobile-section-view .mobile-desktop-tabs { display: none !important; }
+      body.mobile-section-view main { padding-top: 12px !important; }
+      .menu-toggle { display: inline-flex; }
+      #headerRefreshBtn { width:42px; padding:0; justify-content:center; }
+      #headerRefreshBtn .refresh-label { display:none; }
+      .mobile-menu { padding-top: max(22px, env(safe-area-inset-top)); }
+      .tab-navigation { display:none !important; }
+      main > section:first-child > .flex:first-child { display:block; }
+      main > section:first-child > .flex:first-child > div:first-child { margin-bottom:12px; }
+      #archiveRangeSlider { height:36px; }
+      .podium-track { grid-auto-columns: 90%; }
+    }
+
+    @media (max-width: 640px) {
+      body { padding-bottom: env(safe-area-inset-bottom); }
+      header { position: sticky; }
+      header > div { padding: 10px 14px; }
+      header .w-11 { width: 38px; height: 38px; border-radius: 13px; }
+      header h1 { font-size: 18px; }
+      #headerRefreshBtn { padding: 10px 12px; min-height: 42px; font-size: 11px; }
+      main { padding: 14px 12px 24px !important; gap: 14px !important; }
+      .glass { backdrop-filter: blur(10px); }
+      main > section:first-child { padding: 14px !important; border-radius: 18px; }
+      #rosterChips { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+      #rosterChips > div { min-width: 0; padding: 8px 9px; border-radius: 12px; }
+      /* Keep period filters and their date picker together in one compact row. */
+      .mobile-overview .pt-3.border-t { display:flex; flex-wrap:nowrap; align-items:center; justify-content:flex-start; gap:8px; overflow-x:auto; scrollbar-width:none; -webkit-overflow-scrolling:touch; }
+      .mobile-overview .pt-3.border-t::-webkit-scrollbar { display:none; }
+      .period-filter-panel { align-items:stretch; gap:10px; }
+      .period-controls { flex:1 1 100%; min-width:0; }
+      .period-controls > div:last-child { flex:1; min-width:0; }
+      .period-select { width:100%; min-height:42px; }
+      .date-controls { display:flex; flex:1 1 100%; flex-wrap:wrap; align-items:center; gap:8px; width:100%; }
+      .date-controls input { flex:1 1 145px; width:100%; min-width:0; min-height:40px; padding:8px 9px; font-size:11px; }
+      #activeRangeBadge { white-space:normal; font-size:10px; }
+      /* Compact leaderboard cards on phones: player, points, then W-L-D. */
+      #tab-leaderboard .overflow-x-auto { overflow:visible; }
+      #tab-leaderboard table { width:100%; table-layout:auto; border-collapse:separate; border-spacing:0 9px; }
+      #tab-leaderboard thead { display:none; }
+      #leaderboardBody { min-width:0 !important; display:block; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) {
+        display:grid; grid-template-columns:30px minmax(0,1fr) auto; grid-template-rows:auto auto;
+        align-items:center; column-gap:9px; row-gap:5px; margin:0 0 9px; padding:10px 11px;
+        background:rgba(15,23,42,.72); border:1px solid #263449; border-radius:14px;
+      }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td { display:block; min-width:0; padding:0 !important; border:0 !important; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(1) { grid-column:1; grid-row:1 / span 2; align-self:center; text-align:center; font-size:12px; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(2) { grid-column:2; grid-row:1; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(5) { grid-column:3; grid-row:1; text-align:right; font-size:13px; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6) { grid-column:2 / 4; grid-row:2; text-align:left; white-space:nowrap; font-size:11px; color:#a7f3d0; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6)::before { content:'W - L - D  '; color:#94a3b8; font-family:Inter, sans-serif; font-size:9px; letter-spacing:.08em; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(3),
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(4),
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(7),
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(8),
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(9) { display:none; }
+      #leaderboardBody > tr.leaderboard-details-row { display:block; margin:-5px 0 10px; background:rgba(2,6,23,.55); border:1px solid #263449; border-radius:0 0 14px 14px; }
+      #leaderboardBody > tr.leaderboard-details-row > td { display:block; width:100%; padding:12px !important; }
+      #leaderboardBody > tr.leaderboard-details-row .grid { grid-template-columns:minmax(0,1fr); gap:8px; max-height:280px; overflow-y:auto; overscroll-behavior:contain; padding-right:2px; }
+      #leaderboardBody > tr.leaderboard-details-row button { width:100%; min-width:0; }
+      #tab-leaderboard td:nth-child(2) .flex { gap:8px; min-width:0; }
+      #tab-leaderboard td:nth-child(2) img { width:30px; height:30px; flex:0 0 30px; }
+      #tab-leaderboard td:nth-child(2) span { font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+      #tab-leaderboard > div:first-child p { max-width:260px; line-height:1.45; }
+      #activeRangeBadge { display: inline-flex; width: fit-content; max-width: 100%; }
+      .podium-track { grid-template-columns: none; grid-auto-columns: 88%; }
+      .tab-navigation { display: flex; flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding-bottom: 8px; }
+      .tab-navigation::-webkit-scrollbar { display:none; }
+      .tab-navigation .tab-btn { flex: 0 0 auto; padding: 11px 14px; }
+      .tab-panel { border-radius: 18px; }
+      #tab-leaderboard > div:first-child { padding: 14px !important; }
+      #tab-matrix, #tab-comparator, #tab-games { padding: 14px !important; }
+      #tab-comparator select, #tab-games select { min-height: 44px; width: 100%; }
+      #tab-comparator > div:first-child { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
+      #tab-comparator > div:first-child span { align-self: center; }
+      #comparatorContent .grid { gap: 8px; padding: 14px; }
+      #comparatorContent .text-lg { font-size: 13px; overflow-wrap: anywhere; }
+      #comparatorContent .text-3xl { font-size: 26px; }
+      #gamesList > div { padding: 12px; }
+      #gamesList .flex.items-center.gap-2 { flex-wrap: wrap; }
+      #scanProgressBox { padding: 12px; }
+      #scanLog { max-height: 100px; }
+      footer { padding: 18px 14px; font-size: 10px; }
+    }
+
+  </style>
+</head>
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+  <!-- Header -->
+  <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
+      <button id="brandHomeBtn" type="button" aria-label="Go to home" title="Home" class="flex items-center gap-3 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+        <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-950/60">
+          <!-- Custom SVG Chess King Logo -->
+          <svg viewBox="0 0 36 36" class="w-7 h-7 text-white" fill="currentColor" aria-hidden="true">
+            <path d="M17 4h2v3h3v2h-3v2.3c2.4.5 4.5 2.1 5.5 4.4.4.9-.2 1.9-1.2 1.9H12.7c-1 0-1.6-1-1.2-1.9 1-2.3 3.1-3.9 5.5-4.4V9h-3V7h3V4zm-5.5 16h13l-1.6 5.2H13.1L11.5 20zM10 27.5h16c1.1 0 2 .9 2 2V31H8v-1.5c0-1.1.9-2 2-2z" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            SHAH-<span class="text-emerald-400">MAT</span>
+          </h1>
+        </div>
+      </button>
+
+      <div class="flex items-center gap-2">
+        <span id="lastScanLabel" class="hidden sm:inline-block text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
+          Not scanned yet
+        </span>
+        <button id="headerRefreshBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-950/50 cursor-pointer">
+          <i id="refreshIcon" class="fa-solid fa-rotate"></i>
+          <span class="refresh-label">Refresh</span>
+        </button>
+        <button id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" class="menu-toggle inline-flex items-center justify-center w-11 h-11 rounded-xl border border-slate-700 bg-slate-900 text-white hover:border-emerald-400" >
+          <i class="fa-solid fa-bars text-lg"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- Compact mobile menu -->
+  <div id="mobileMenuBackdrop" class="mobile-menu-backdrop" aria-hidden="true"></div>
+  <aside id="mobileMenu" class="mobile-menu" aria-label="Main menu" aria-hidden="true">
+    <div class="flex items-center justify-between mb-5">
+      <div>
+        <p class="text-xs uppercase tracking-widest text-emerald-400 font-bold">SHAH-MAT</p>
+        <h2 class="text-lg font-bold text-white">Menu & settings</h2>
+      </div>
+      <button id="closeMobileMenu" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-200" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-2">Navigate</p>
+    <nav class="mobile-menu-links">
+      <button data-menu-home><i class="fa-solid fa-house"></i>Home</button>
+      <button data-menu-tab="leaderboard"><i class="fa-solid fa-ranking-star"></i>Leaderboard</button>
+      <button data-menu-tab="matrix"><i class="fa-solid fa-table-cells"></i>Head-to-head matrix</button>
+      <button data-menu-tab="comparator"><i class="fa-solid fa-code-compare"></i>1v1 comparator</button>
+      <button data-menu-tab="games"><i class="fa-solid fa-chess-board"></i>Group games</button>
+    </nav>
+    <div class="border-t border-slate-800 my-5"></div>
+    <div class="flex items-center justify-between mb-2">
+      <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Archive range</p>
+      <span id="menuArchiveLabel" class="text-xs font-bold text-emerald-300">12 months</span>
+    </div>
+    <input id="menuArchiveSlider" type="range" min="1" max="60" step="1" value="12" aria-label="Choose archive months" class="w-full accent-emerald-400" />
+    <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>1 month</span><span>5 years</span></div>
+    <button id="menuScanBtn" class="w-full mt-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm"><i class="fa-solid fa-rotate mr-2"></i>Scan selected range</button>
+  </aside>
+
+  <!-- Main Content -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+    <!-- Controls & Roster Card -->
+    <section class="mobile-overview glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Locked Group Roster (100% Head-to-Head Only)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">All rankings, ratings, podiums, and stats count only games played between these 6 Chess.com accounts.</p>
+        </div>
+
+        <div class="w-full sm:w-auto sm:min-w-[280px] rounded-2xl bg-slate-950/70 border border-slate-800 p-3 space-y-2">
+          <div class="flex items-center justify-between gap-3 text-xs">
+            <label for="archiveRangeSlider" class="font-semibold text-slate-300">Archive history</label>
+            <span id="archiveRangeLabel" class="font-bold text-emerald-300 tabular-nums">12 months</span>
+          </div>
+          <input id="archiveRangeSlider" type="range" min="1" max="60" step="1" value="12" aria-label="Archive history in months" />
+          <div class="flex justify-between text-[10px] text-slate-500"><span>1 month</span><span>12 months</span><span>36 months</span><span>5 years</span></div>
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-[10px] text-slate-500">Or choose a preset</span>
+            <select id="monthsSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:border-emerald-500 outline-none cursor-pointer">
+              <option value="1">1 month</option><option value="2">2 months</option><option value="3">3 months</option>
+              <option value="4">4 months</option><option value="6">6 months</option><option value="9">9 months</option>
+              <option value="12" selected>12 months</option><option value="18">18 months</option><option value="24">2 years</option>
+              <option value="36">3 years</option><option value="48">4 years</option><option value="60">5 years</option>
+              <option value="all">All time</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <!-- Roster Chips -->
+      <div id="rosterChips" class="flex flex-wrap gap-2"></div>
+
+      <!-- Unified period filter -->
+      <div class="pt-4 border-t border-slate-800/80">
+        <div class="period-filter-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/55 p-3 sm:p-3.5">
+          <div class="period-controls flex items-center gap-3 min-w-0">
+            <div class="hidden sm:flex w-9 h-9 shrink-0 items-center justify-center rounded-xl bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+              <i class="fa-solid fa-calendar-days"></i>
+            </div>
+            <div class="flex flex-col gap-1 min-w-0">
+              <label for="periodSelect" class="text-[10px] font-bold uppercase tracking-[.14em] text-slate-400">Filter games by period</label>
+              <div class="relative">
+                <select id="periodSelect" class="period-select w-full sm:min-w-[210px] appearance-none bg-slate-900 border border-slate-700 hover:border-slate-600 focus:border-emerald-500 rounded-xl pl-3 pr-9 py-2.5 text-xs sm:text-sm font-semibold text-slate-100 outline-none cursor-pointer">
+                  <option value="all">All Scanned</option>
+                  <option value="last_week">Last Week</option>
+                  <option value="day">Specific Day</option>
+                  <option value="week">Specific Week</option>
+                  <option value="month">Specific Month</option>
+                </select>
+                <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-emerald-400"></i>
+              </div>
+            </div>
+          </div>
+          <div class="date-controls flex flex-wrap items-center gap-2 min-w-0">
+            <input type="date" id="specificDayInput" aria-label="Choose specific day" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
+            <input type="week" id="specificWeekInput" aria-label="Choose specific week" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
+            <input type="month" id="specificMonthInput" aria-label="Choose specific month" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
+            <span id="activeRangeBadge" class="text-[10px] sm:text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 whitespace-nowrap">Showing: All Scanned</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Live Progress Bar & Status Log -->
+      <div id="scanProgressBox" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
+        <div class="flex items-center justify-between text-xs">
+          <span id="scanStatusText" class="font-medium text-emerald-300">Preparing scan...</span>
+          <span id="scanPercentText" class="text-slate-400 font-mono">0%</span>
+        </div>
+        <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+          <div id="scanProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300 w-0"></div>
+        </div>
+        <div id="scanLog" class="max-h-28 overflow-y-auto text-[11px] font-mono text-slate-400 space-y-0.5"></div>
+      </div>
+    </section>
+
+    <!-- Daily, Weekly & Monthly Winners (Rank 1, 2, 3) -->
+    <section class="mobile-period-winners podium-track grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Daily, weekly and monthly winners">
+      <div class="glass border border-slate-800/90 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-sun text-amber-400"></i> Daily Winners
+            </h3>
+            <p class="text-[11px] text-slate-400">Last 24 hours · Group only · Click to view games</p>
+          </div>
+          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">24h</span>
+        </div>
+        <div id="dailyPodium" class="space-y-2"></div>
+      </div>
+
+      <div class="glass border border-slate-800/90 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-calendar-week text-sky-400"></i> Weekly Winners
+            </h3>
+            <p class="text-[11px] text-slate-400">Last 7 days · Group only · Click to view games</p>
+          </div>
+          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">7d</span>
+        </div>
+        <div id="weeklyPodium" class="space-y-2"></div>
+      </div>
+
+      <div class="glass border border-slate-800/90 rounded-2xl p-4 space-y-3">
+        <div class="flex items-center justify-between">
+          <div>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-calendar-days text-emerald-400"></i> Monthly Winners
+            </h3>
+            <p class="text-[11px] text-slate-400">Last 30 days · Group only · Click to view games</p>
+          </div>
+          <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">30d</span>
+        </div>
+        <div id="monthlyPodium" class="space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- Navigation Tabs -->
+    <div class="tab-navigation flex flex-wrap gap-2 border-b border-slate-800 pb-3">
+      <button type="button" data-tab="leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 cursor-pointer">
+        <i class="fa-solid fa-ranking-star mr-1.5"></i>Leaderboard
+      </button>
+      <button type="button" data-tab="matrix" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 cursor-pointer">
+        <i class="fa-solid fa-table-cells mr-1.5"></i>H2H Matrix
+      </button>
+      <button type="button" data-tab="comparator" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 cursor-pointer">
+        <i class="fa-solid fa-code-compare mr-1.5"></i>1v1 Comparator
+      </button>
+      <button type="button" data-tab="games" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 cursor-pointer">
+        <i class="fa-solid fa-chess-board mr-1.5"></i>Group Games
+      </button>
+    </div>
+
+    <!-- Tab 1: Leaderboard -->
+    <section id="tab-leaderboard" class="tab-panel glass border border-slate-800/90 rounded-2xl overflow-hidden">
+      <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
+        <div>
+          <h2 class="text-base font-bold text-white">Head-to-Head Standings</h2>
+          <p class="text-xs text-slate-400">Click any player row to expand their W-D-L record against every other member in the group.</p>
+        </div>
+        <span id="totalScopedGamesBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">0 group games</span>
+      </div>
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/60">
+              <th class="py-3 px-4">#</th>
+              <th class="py-3 px-4">Player</th>
+              <th class="py-3 px-4">H2H Score</th>
+              <th class="py-3 px-4">Group Elo</th>
+              <th class="py-3 px-4">Pts</th>
+              <th class="py-3 px-4">W - L - D</th>
+              <th class="py-3 px-4">Games</th>
+              <th class="py-3 px-4">Win %</th>
+              <th class="py-3 px-4">Best / Nemesis</th>
+            </tr>
+          </thead>
+          <tbody id="leaderboardBody" class="divide-y divide-slate-800/70 text-sm"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tab 2: H2H Matrix -->
+    <section id="tab-matrix" class="tab-panel hidden glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-3">
+      <div>
+        <h2 class="text-base font-bold text-white">6×6 Head-to-Head Matrix</h2>
+        <p class="text-xs text-slate-400">Row player vs Column player (Wins - Draws - Losses). Click any cell to inspect that 1v1 matchup.</p>
+      </div>
+      <div id="matrixContainer" class="overflow-x-auto"></div>
+    </section>
+
+    <!-- Tab 3: 1v1 Comparator -->
+    <section id="tab-comparator" class="tab-panel hidden glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-5">
+      <div class="flex flex-wrap items-center gap-3">
+        <select id="compP1Select" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"></select>
+        <span class="text-xs font-bold text-slate-400 uppercase">VS</span>
+        <select id="compP2Select" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"></select>
+      </div>
+      <div id="comparatorContent" class="space-y-4"></div>
+    </section>
+
+    <!-- Tab 4: Group Games -->
+    <section id="tab-games" class="tab-panel hidden glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-3">
+        <div>
+          <h2 class="text-base font-bold text-white">Group Head-to-Head Games</h2>
+          <p id="gamesFeedSubtitle" class="text-xs text-slate-400">Showing 0 head-to-head games.</p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2">
+          <select id="gamesPlayerFilter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none"></select>
+          <select id="gamesModeFilter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none">
+            <option value="all">All Time Controls</option>
+            <option value="bullet">Bullet</option>
+            <option value="blitz">Blitz</option>
+            <option value="rapid">Rapid</option>
+            <option value="daily">Daily</option>
+          </select>
+        </div>
+      </div>
+      <div id="gamesList" class="space-y-2.5"></div>
+    </section>
+  </main>
+
+  <!-- Period Games Modal -->
+  <div id="periodGamesModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
+        <div>
+          <h3 id="modalTitle" class="text-base font-bold text-white">Player Games</h3>
+          <p id="modalSubtitle" class="text-xs text-slate-400"></p>
+        </div>
+        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <div id="modalGamesList" class="p-4 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <footer class="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
+    SHAH-MAT · Public Chess.com Archive Scanner · 100% Locked Head-to-Head Group Metrics
+  </footer>
+
+  <script>
+    // --- Fixed Group Roster ---
+    const DEFAULT_PLAYERS = ['Gzimi26', 'zeqa007a', 'FitaSt', 'agon80', 'memiixk', 'rrezz1'];
+    const FALLBACK_AVATAR = 'https://placehold.co/64x64/0f172a/34d399?text=Chess';
+
+    let state = {
+      roster: [...DEFAULT_PLAYERS],
+      players: {},       // lowercaseUsername -> player data
+      allGroupGames: [], // deduplicated head-to-head games
+      filteredGames: [], // active period-filtered games
+      h2hMatrix: {},     // p1Lower -> p2Lower -> { w, d, l, games[] }
+      rangeMode: 'all',  // 'all' | 'last_week' | 'day' | 'week' | 'month'
+      specificDay: '',
+      specificWeek: '',
+      specificMonth: '',
+      autoExpandedArchive: false,
+      expandedRow: null,
+      isScanning: false,
+      activeTab: 'leaderboard'
+    };
+
+    // DOM references
+    const headerRefreshBtn = document.getElementById('headerRefreshBtn');
+    const refreshIcon = document.getElementById('refreshIcon');
+    const monthsSelect = document.getElementById('monthsSelect');
+    const archiveRangeSlider = document.getElementById('archiveRangeSlider');
+    const archiveRangeLabel = document.getElementById('archiveRangeLabel');
+    const menuArchiveSlider = document.getElementById('menuArchiveSlider');
+    const menuArchiveLabel = document.getElementById('menuArchiveLabel');
+    const scanProgressBox = document.getElementById('scanProgressBox');
+    const scanStatusText = document.getElementById('scanStatusText');
+    const scanPercentText = document.getElementById('scanPercentText');
+    const scanProgressBar = document.getElementById('scanProgressBar');
+    const scanLog = document.getElementById('scanLog');
+    const lastScanLabel = document.getElementById('lastScanLabel');
+    const rosterChips = document.getElementById('rosterChips');
+    const compP1Select = document.getElementById('compP1Select');
+    const compP2Select = document.getElementById('compP2Select');
+    const gamesPlayerFilter = document.getElementById('gamesPlayerFilter');
+    const gamesModeFilter = document.getElementById('gamesModeFilter');
+    const periodSelect = document.getElementById('periodSelect');
+    const specificDayInput = document.getElementById('specificDayInput');
+    const specificWeekInput = document.getElementById('specificWeekInput');
+    const specificMonthInput = document.getElementById('specificMonthInput');
+    const activeRangeBadge = document.getElementById('activeRangeBadge');
+    const periodGamesModal = document.getElementById('periodGamesModal');
+
+    function appendLog(msg) {
+      const now = new Date().toTimeString().slice(0, 8);
+      const line = document.createElement('div');
+      line.textContent = `[${now}] ${msg}`;
+      scanLog.appendChild(line);
+      scanLog.scrollTop = scanLog.scrollHeight;
+    }
+
+    function escapeHtml(str) {
+      return String(str || '').replace(/[&<>"']/g, m => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[m]));
+    }
+
+    function normalizeResult(outcome) {
+      if (outcome === 'win') return 'w';
+      if (['agreed', 'repetition', 'stalemate', 'insufficient', '50move', 'timevsinsufficient'].includes(outcome)) return 'd';
+      return 'l';
+    }
+
+    function formatTermination(outcome) {
+      const map = {
+        win: 'Checkmate / Win',
+        checkmated: 'Checkmate',
+        resigned: 'Resignation',
+        timeout: 'Timeout',
+        abandoned: 'Abandoned',
+        agreed: 'Draw (Agreed)',
+        repetition: 'Draw (Repetition)',
+        stalemate: 'Stalemate',
+        insufficient: 'Insufficient Material',
+        timevsinsufficient: 'Draw (Time vs Material)'
+      };
+      return map[outcome] || (outcome || 'Finished');
+    }
+
+    function getGameKey(game) {
+      if (game.uuid) return game.uuid;
+      if (game.url) return game.url;
+      const w = (game.white?.username || '').toLowerCase();
+      const b = (game.black?.username || '').toLowerCase();
+      return `${game.end_time || 0}_${w}_${b}`;
+    }
+
+    // --- Chess.com API Fetching ---
+    async function fetchJson(url) {
+      const res = await fetch(url, { headers: { Accept: 'application/json' } });
+      if (!res.ok) throw new Error(`HTTP ${res.status}`);
+      return res.json();
+    }
+
+    async function scanAllPlayers() {
+      if (state.isScanning) return;
+      state.isScanning = true;
+      scanProgressBox.classList.remove('hidden');
+      scanLog.innerHTML = '';
+      refreshIcon.classList.add('fa-spin');
+      headerRefreshBtn.disabled = true;
+
+      const rosterLower = new Set(state.roster.map(u => u.toLowerCase()));
+      const newPlayers = {};
+      const seenGameKeys = new Set();
+      const groupGames = [];
+
+      try {
+        // Step 1: Profiles
+        scanStatusText.textContent = 'Loading Chess.com profiles...';
+        for (let i = 0; i < state.roster.length; i++) {
+          const displayName = state.roster[i];
+          const lower = displayName.toLowerCase();
+          let avatar = FALLBACK_AVATAR;
+          let url = `https://www.chess.com/member/${encodeURIComponent(displayName)}`;
+          try {
+            const profile = await fetchJson(`https://api.chess.com/pub/player/${encodeURIComponent(lower)}`);
+            if (profile.avatar) avatar = profile.avatar;
+            if (profile.url) url = profile.url;
+            appendLog(`Loaded profile: ${lower}`);
+          } catch (err) {
+            appendLog(`Profile fallback for ${lower} (${err.message})`);
+          }
+          newPlayers[lower] = {
+            username: lower,
+            displayName,
+            avatar,
+            url,
+            h2h: { w: 0, d: 0, l: 0, games: 0, pts: 0, winRate: 0 },
+            groupElo: 1200,
+            powerRating: 50,
+            bestVictim: null,
+            nemesis: null
+          };
+          const pct = Math.round(((i + 1) / (state.roster.length * 2)) * 100);
+          scanPercentText.textContent = `${pct}%`;
+          scanProgressBar.style.width = `${pct}%`;
+        }
+
+        // Step 2: Archives & H2H extraction
+        const limitVal = monthsSelect.value;
+        const maxArchives = limitVal === 'all' ? Infinity : parseInt(limitVal, 10);
+
+        for (let i = 0; i < state.roster.length; i++) {
+          const lower = state.roster[i].toLowerCase();
+          scanStatusText.textContent = `Scanning archives for ${state.roster[i]}...`;
+          let addedForPlayer = 0;
+          let archiveCount = 0;
+
+          try {
+            const archivesData = await fetchJson(`https://api.chess.com/pub/player/${encodeURIComponent(lower)}/games/archives`);
+            const archives = Array.isArray(archivesData.archives) ? archivesData.archives : [];
+            const selected = Number.isFinite(maxArchives) ? archives.slice(-maxArchives) : archives;
+            archiveCount = selected.length;
+
+            for (const archiveUrl of selected) {
+              try {
+                const data = await fetchJson(archiveUrl);
+                const games = Array.isArray(data.games) ? data.games : [];
+                for (const g of games) {
+                  const white = (g.white?.username || '').toLowerCase();
+                  const black = (g.black?.username || '').toLowerCase();
+                  if (!white || !black || white === black) continue;
+                  if (!rosterLower.has(white) || !rosterLower.has(black)) continue;
+
+                  const key = getGameKey(g);
+                  if (seenGameKeys.has(key)) continue;
+                  seenGameKeys.add(key);
+
+                  const whiteRes = normalizeResult(g.white?.result);
+                  const blackRes = normalizeResult(g.black?.result);
+
+                  groupGames.push({
+                    key,
+                    white,
+                    black,
+                    whiteResult: whiteRes,
+                    blackResult: blackRes,
+                    whiteOutcome: g.white?.result || '',
+                    blackOutcome: g.black?.result || '',
+                    time_class: g.time_class || 'other',
+                    end_time: g.end_time || 0,
+                    url: g.url || ''
+                  });
+                  addedForPlayer++;
+                }
+              } catch (archErr) {
+                appendLog(`Archive skipped for ${lower}: ${archErr.message}`);
+              }
+            }
+          } catch (err) {
+            appendLog(`Archives error for ${lower}: ${err.message}`);
+          }
+
+          appendLog(`Scanned ${archiveCount} archive(s) for ${lower} — ${addedForPlayer} new group game(s)`);
+          const pct = 50 + Math.round(((i + 1) / state.roster.length) * 50);
+          scanPercentText.textContent = `${pct}%`;
+          scanProgressBar.style.width = `${pct}%`;
+        }
+
+        groupGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
+        state.players = newPlayers;
+        state.allGroupGames = groupGames;
+
+        lastScanLabel.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        scanStatusText.textContent = `Done! Found ${groupGames.length} head-to-head group game(s).`;
+        scanPercentText.textContent = '100%';
+        scanProgressBar.style.width = '100%';
+
+        ensureArchiveCoverageForRange();
+        recomputeLeague();
+        renderRosterChips();
+        populateSelects();
+        renderAllViews();
+      } catch (err) {
+        appendLog(`Scan error: ${err.message}`);
+        scanStatusText.textContent = `Scan error: ${err.message}`;
+      } finally {
+        state.isScanning = false;
+        refreshIcon.classList.remove('fa-spin');
+        headerRefreshBtn.disabled = false;
+      }
+    }
+
+    // --- Period / Specific Date Filtering ---
+    function getIsoWeekStartEnd(weekStr) {
+      const match = /^(\d{4})-W(\d{2})$/.exec(weekStr || '');
+      if (!match) return null;
+      const year = parseInt(match[1], 10);
+      const week = parseInt(match[2], 10);
+      const jan4 = new Date(Date.UTC(year, 0, 4));
+      const jan4Day = jan4.getUTCDay() || 7;
+      const week1Monday = new Date(jan4);
+      week1Monday.setUTCDate(jan4.getUTCDate() - (jan4Day - 1));
+      const start = new Date(week1Monday);
+      start.setUTCDate(week1Monday.getUTCDate() + (week - 1) * 7);
+      const end = new Date(start);
+      end.setUTCDate(start.getUTCDate() + 7);
+      return {
+        startSec: Math.floor(start.getTime() / 1000),
+        endSec: Math.floor(end.getTime() / 1000),
+        label: `Week ${week}, ${year}`
+      };
+    }
+
+    function getLastWeekRange() {
+      const now = new Date();
+      const day = now.getUTCDay() || 7;
+      const thisMonday = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - (day - 1)));
+      const lastMonday = new Date(thisMonday);
+      lastMonday.setUTCDate(thisMonday.getUTCDate() - 7);
+      return {
+        startSec: Math.floor(lastMonday.getTime() / 1000),
+        endSec: Math.floor(thisMonday.getTime() / 1000),
+        label: `Last Week (${lastMonday.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${new Date(thisMonday.getTime() - 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})`
+      };
+    }
+
+    function getActiveRangeInfo() {
+      if (state.rangeMode === 'last_week') return getLastWeekRange();
+      if (state.rangeMode === 'day' && state.specificDay) {
+        const [y, m, d] = state.specificDay.split('-').map(Number);
+        const start = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
+        const end = new Date(Date.UTC(y, m - 1, d + 1, 0, 0, 0));
+        return { startSec: Math.floor(start.getTime() / 1000), endSec: Math.floor(end.getTime() / 1000), label: `Day: ${state.specificDay}` };
+      }
+      if (state.rangeMode === 'week' && state.specificWeek) {
+        return getIsoWeekStartEnd(state.specificWeek);
+      }
+      if (state.rangeMode === 'month' && state.specificMonth) {
+        const [y, m] = state.specificMonth.split('-').map(Number);
+        const start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0));
+        const end = new Date(Date.UTC(y, m, 1, 0, 0, 0));
+        return {
+          startSec: Math.floor(start.getTime() / 1000),
+          endSec: Math.floor(end.getTime() / 1000),
+          label: `Month: ${start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`
+        };
+      }
+      return { startSec: 0, endSec: Infinity, label: 'All Scanned' };
+    }
+
+    function ensureArchiveCoverageForRange() {
+      const info = getActiveRangeInfo();
+      if (!info || state.rangeMode === 'all') return;
+      const now = new Date();
+      const startDate = new Date(info.startSec * 1000);
+      const monthsDiff = (now.getUTCFullYear() - startDate.getUTCFullYear()) * 12 + (now.getUTCMonth() - startDate.getUTCMonth()) + 1;
+      const currentSelect = monthsSelect.value;
+      if (currentSelect !== 'all') {
+        const currentMonths = parseInt(currentSelect, 10) || 12;
+        if (monthsDiff > currentMonths && !state.autoExpandedArchive) {
+          const nextOption = [1, 2, 3, 4, 6, 9, 12, 18, 24, 36, 48, 60].find(v => v >= monthsDiff);
+          monthsSelect.value = nextOption ? String(nextOption) : 'all';
+          updateArchiveRangeLabel();
+          state.autoExpandedArchive = true;
+          if (!state.isScanning) scanAllPlayers();
+        }
+      }
+    }
+
+    function getCurrentIsoWeekValue() {
+      const now = new Date();
+      const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
+      const dayNum = date.getUTCDay() || 7;
+      date.setUTCDate(date.getUTCDate() + 4 - dayNum);
+      const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
+      const weekNum = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
+      return `${date.getUTCFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+    }
+
+    function setRangeMode(mode) {
+      state.rangeMode = mode;
+      specificDayInput.classList.toggle('hidden', mode !== 'day');
+      specificWeekInput.classList.toggle('hidden', mode !== 'week');
+      specificMonthInput.classList.toggle('hidden', mode !== 'month');
+
+      if (mode === 'day' && !state.specificDay) {
+        const today = new Date().toISOString().slice(0, 10);
+        state.specificDay = today;
+        specificDayInput.value = today;
+      }
+      if (mode === 'week' && !state.specificWeek) {
+        const val = getCurrentIsoWeekValue();
+        state.specificWeek = val;
+        specificWeekInput.value = val;
+      }
+      if (mode === 'month' && !state.specificMonth) {
+        const val = new Date().toISOString().slice(0, 7);
+        state.specificMonth = val;
+        specificMonthInput.value = val;
+      }
+
+      periodSelect.value = mode;
+
+      state.autoExpandedArchive = false;
+      ensureArchiveCoverageForRange();
+      recomputeLeague();
+      renderAllViews();
+    }
+
+    // --- League Computation (100% Head-to-Head Only) ---
+    function recomputeLeague() {
+      const keys = state.roster.map(u => u.toLowerCase());
+      const matrix = {};
+      const rangeInfo = getActiveRangeInfo() || { startSec: 0, endSec: Infinity, label: 'All Scanned' };
+      activeRangeBadge.textContent = `Showing: ${rangeInfo.label}`;
+
+      const scopedGames = state.allGroupGames.filter(g => {
+        const t = g.end_time || 0;
+        return t >= rangeInfo.startSec && t < rangeInfo.endSec;
+      });
+      state.filteredGames = scopedGames;
+
+      for (const k1 of keys) {
+        matrix[k1] = {};
+        for (const k2 of keys) {
+          matrix[k1][k2] = { w: 0, d: 0, l: 0, games: [] };
+        }
+        const p = state.players[k1];
+        if (p) {
+          p.h2h = { w: 0, d: 0, l: 0, games: 0, pts: 0, winRate: 0 };
+          p.groupElo = 1200;
+          p.powerRating = 50;
+          p.bestVictim = null;
+          p.nemesis = null;
+        }
+      }
+
+      const chronological = [...scopedGames].sort((a, b) => (a.end_time || 0) - (b.end_time || 0));
+      const K = 32;
+
+      for (const g of chronological) {
+        const w = g.white;
+        const b = g.black;
+        if (!matrix[w] || !matrix[b]) continue;
+
+        const wScore = g.whiteResult === 'w' ? 1 : (g.whiteResult === 'd' ? 0.5 : 0);
+        const bScore = g.blackResult === 'w' ? 1 : (g.blackResult === 'd' ? 0.5 : 0);
+
+        // Update matrix
+        if (g.whiteResult === 'w') { matrix[w][b].w++; matrix[b][w].l++; }
+        else if (g.whiteResult === 'd') { matrix[w][b].d++; matrix[b][w].d++; }
+        else { matrix[w][b].l++; matrix[b][w].w++; }
+        matrix[w][b].games.push(g);
+        matrix[b][w].games.push(g);
+
+        // Update H2H totals
+        const pw = state.players[w];
+        const pb = state.players[b];
+        if (pw) {
+          pw.h2h.games++;
+          pw.h2h.pts += wScore;
+          if (g.whiteResult === 'w') pw.h2h.w++;
+          else if (g.whiteResult === 'd') pw.h2h.d++;
+          else pw.h2h.l++;
+        }
+        if (pb) {
+          pb.h2h.games++;
+          pb.h2h.pts += bScore;
+          if (g.blackResult === 'w') pb.h2h.w++;
+          else if (g.blackResult === 'd') pb.h2h.d++;
+          else pb.h2h.l++;
+        }
+
+        // Update Group-Only Elo
+        if (pw && pb) {
+          const expW = 1 / (1 + Math.pow(10, (pb.groupElo - pw.groupElo) / 400));
+          const expB = 1 - expW;
+          pw.groupElo = Math.round(pw.groupElo + K * (wScore - expW));
+          pb.groupElo = Math.round(pb.groupElo + K * (bScore - expB));
+        }
+      }
+
+      // Compute winRate, Bayesian H2H Power Score (0-100), Best Victim, Nemesis
+      for (const k1 of keys) {
+        const p = state.players[k1];
+        if (!p) continue;
+        p.h2h.winRate = p.h2h.games > 0 ? Math.round((p.h2h.pts / p.h2h.games) * 100) : 0;
+        const smoothedRatio = (p.h2h.pts + 2) / (p.h2h.games + 4);
+        p.powerRating = Math.round(smoothedRatio * 100);
+
+        let bestScore = -Infinity;
+        let worstScore = Infinity;
+        for (const k2 of keys) {
+          if (k1 === k2) continue;
+          const cell = matrix[k1][k2];
+          const total = cell.w + cell.d + cell.l;
+          if (total === 0) continue;
+          const net = cell.w - cell.l;
+          if (net > bestScore) { bestScore = net; p.bestVictim = state.players[k2]?.displayName || k2; }
+          if (net < worstScore) { worstScore = net; p.nemesis = state.players[k2]?.displayName || k2; }
+        }
+      }
+
+      state.h2hMatrix = matrix;
+    }
+
+    function getRankedPlayers() {
+      return state.roster
+        .map(u => state.players[u.toLowerCase()])
+        .filter(Boolean)
+        .sort((a, b) =>
+          b.powerRating - a.powerRating ||
+          b.groupElo - a.groupElo ||
+          b.h2h.pts - a.h2h.pts ||
+          a.displayName.localeCompare(b.displayName)
+        );
+    }
+
+    function computePeriodWinners(secondsWindow) {
+      const cutoff = Math.floor(Date.now() / 1000) - secondsWindow;
+      const games = state.allGroupGames.filter(g => (g.end_time || 0) >= cutoff);
+      const stats = {};
+      for (const u of state.roster) {
+        const k = u.toLowerCase();
+        stats[k] = { key: k, displayName: u, avatar: state.players[k]?.avatar || FALLBACK_AVATAR, pts: 0, w: 0, d: 0, l: 0, games: [] };
+      }
+      for (const g of games) {
+        const w = stats[g.white];
+        const b = stats[g.black];
+        if (w) {
+          w.games.push(g);
+          if (g.whiteResult === 'w') { w.w++; w.pts += 1; }
+          else if (g.whiteResult === 'd') { w.d++; w.pts += 0.5; }
+          else w.l++;
+        }
+        if (b) {
+          b.games.push(g);
+          if (g.blackResult === 'w') { b.w++; b.pts += 1; }
+          else if (g.blackResult === 'd') { b.d++; b.pts += 0.5; }
+          else b.l++;
+        }
+      }
+      return Object.values(stats)
+        .sort((a, b) => b.pts - a.pts || b.w - a.w || a.l - b.l || a.displayName.localeCompare(b.displayName))
+        .slice(0, 3);
+    }
+
+    // --- Rendering ---
+    function renderRosterChips() {
+      rosterChips.innerHTML = state.roster.map(u => {
+        const p = state.players[u.toLowerCase()];
+        const avatar = p?.avatar || FALLBACK_AVATAR;
+        return `
+          <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium text-slate-200">
+            <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-5 h-5 rounded-full object-cover" />
+            <span>${escapeHtml(u)}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderPodium(containerId, winners, periodLabel) {
+      const el = document.getElementById(containerId);
+      const medals = ['text-amber-300', 'text-slate-300', 'text-amber-600'];
+      el.innerHTML = winners.map((w, idx) => `
+        <button type="button" onclick="openPeriodGamesModal('${escapeHtml(w.key)}', '${escapeHtml(periodLabel)}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-slate-800/90 transition text-left cursor-pointer">
+          <div class="flex items-center gap-2.5 min-w-0">
+            <span class="w-5 text-center font-extrabold text-xs ${medals[idx]}">#${idx + 1}</span>
+            <img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(w.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-6 h-6 rounded-full object-cover shrink-0" />
+            <span class="text-xs font-semibold text-white truncate">${escapeHtml(w.displayName)}</span>
+          </div>
+          <div class="text-right shrink-0 ml-2">
+            <span class="text-xs font-bold text-emerald-400">${w.pts} pts</span>
+            <span class="text-[10px] text-slate-500 ml-1">(${w.w}W-${w.l}L-${w.d}D)</span>
+          </div>
+        </button>
+      `).join('');
+    }
+
+    function renderAllViews() {
+      renderPodium('dailyPodium', computePeriodWinners(86400), 'Last 24 Hours');
+      renderPodium('weeklyPodium', computePeriodWinners(7 * 86400), 'Last 7 Days');
+      renderPodium('monthlyPodium', computePeriodWinners(30 * 86400), 'Last 30 Days');
+
+      renderLeaderboard();
+      renderMatrix();
+      renderComparator();
+      renderGamesFeed();
+    }
+
+    function renderLeaderboard() {
+      const ranked = getRankedPlayers();
+      document.getElementById('totalScopedGamesBadge').textContent = `${state.filteredGames.length} group games`;
+      const tbody = document.getElementById('leaderboardBody');
+
+      tbody.innerHTML = ranked.map((p, idx) => {
+        const isExpanded = state.expandedRow === p.username;
+        const opponentsHtml = state.roster
+          .filter(u => u.toLowerCase() !== p.username)
+          .map(u => {
+            const k2 = u.toLowerCase();
+            const cell = state.h2hMatrix[p.username]?.[k2] || { w: 0, d: 0, l: 0 };
+            const total = cell.w + cell.d + cell.l;
+            const pct = total > 0 ? Math.round(((cell.w + cell.d * 0.5) / total) * 100) : 0;
+            return `
+              <button type="button" onclick="event.stopPropagation(); jumpToComparator('${escapeHtml(p.username)}', '${escapeHtml(k2)}')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left transition cursor-pointer">
+                <div class="flex items-center justify-between text-xs font-semibold text-white">
+                  <span>${escapeHtml(u)}</span>
+                  <span class="text-slate-400">${total}g</span>
+                </div>
+                <div class="text-[11px] text-slate-400 mt-1">${cell.w}W · ${cell.d}D · ${cell.l}L (${pct}%)</div>
+                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
+                  <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
+                </div>
+              </button>
+            `;
+          }).join('');
+
+        return `
+          <tr data-player="${escapeHtml(p.username)}" class="hover:bg-slate-900/70 transition cursor-pointer">
+            <td class="py-3.5 px-4 font-bold text-slate-400">${idx + 1}</td>
+            <td class="py-3.5 px-4">
+              <div class="flex items-center gap-2.5">
+                <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-7 h-7 rounded-full object-cover" />
+                <span class="font-semibold text-white">${escapeHtml(p.displayName)}</span>
+              </div>
+            </td>
+            <td class="py-3.5 px-4 font-bold text-emerald-400">${p.powerRating}</td>
+            <td class="py-3.5 px-4 font-mono text-slate-200">${p.groupElo}</td>
+            <td class="py-3.5 px-4 font-semibold text-white">${p.h2h.pts}</td>
+            <td class="py-3.5 px-4 text-xs font-mono text-slate-300">${p.h2h.w} - ${p.h2h.l} - ${p.h2h.d}</td>
+            <td class="py-3.5 px-4 text-slate-300">${p.h2h.games}</td>
+            <td class="py-3.5 px-4 text-slate-300">${p.h2h.winRate}%</td>
+            <td class="py-3.5 px-4 text-xs text-slate-400">
+              ${p.bestVictim ? `<span class="text-emerald-400">▲ ${escapeHtml(p.bestVictim)}</span>` : '—'}
+              ${p.nemesis ? ` · <span class="text-rose-400">▼ ${escapeHtml(p.nemesis)}</span>` : ''}
+            </td>
+          </tr>
+          ${isExpanded ? `
+            <tr class="leaderboard-details-row bg-slate-950/60">
+              <td colspan="9" class="p-4">
+                <div class="text-xs font-semibold text-slate-300 mb-2.5">Head-to-Head Breakdown for ${escapeHtml(p.displayName)}</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">${opponentsHtml}</div>
+              </td>
+            </tr>
+          ` : ''}
+        `;
+      }).join('');
+    }
+
+    // Delegate player-row clicks from the stable tbody. This avoids fragile inline
+    // handlers and keeps expanded rows/buttons from triggering the player toggle.
+    document.getElementById('leaderboardBody').addEventListener('click', (event) => {
+      const playerRow = event.target.closest('tr[data-player]');
+      if (!playerRow) return;
+      toggleExpandRow(playerRow.dataset.player);
+    });
+
+    function toggleExpandRow(username) {
+      state.expandedRow = state.expandedRow === username ? null : username;
+      renderLeaderboard();
+    }
+
+    function renderMatrix() {
+      const keys = state.roster.map(u => u.toLowerCase());
+      let html = '<table class="w-full text-center border-collapse text-xs"><thead><tr><th class="p-2.5 text-left text-slate-400">Player</th>';
+      for (const u of state.roster) html += `<th class="p-2.5 text-slate-300 font-semibold">${escapeHtml(u)}</th>`;
+      html += '</tr></thead><tbody>';
+
+      for (let i = 0; i < keys.length; i++) {
+        const k1 = keys[i];
+        html += `<tr class="border-t border-slate-800/80"><td class="p-2.5 text-left font-semibold text-white">${escapeHtml(state.roster[i])}</td>`;
+        for (let j = 0; j < keys.length; j++) {
+          const k2 = keys[j];
+          if (i === j) {
+            html += '<td class="p-2.5 bg-slate-900/60 text-slate-600">—</td>';
+          } else {
+            const c = state.h2hMatrix[k1]?.[k2] || { w: 0, d: 0, l: 0 };
+            const bg = c.w > c.l ? 'bg-emerald-500/15 text-emerald-300' : (c.l > c.w ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-900 text-slate-300');
+            html += `<td onclick="jumpToComparator('${escapeHtml(k1)}', '${escapeHtml(k2)}')" class="matrix-cell p-2.5 border border-slate-800/60 font-mono cursor-pointer ${bg}">${c.w}-${c.d}-${c.l}</td>`;
+          }
+        }
+        html += '</tr>';
+      }
+      html += '</tbody></table>';
+      document.getElementById('matrixContainer').innerHTML = html;
+    }
+
+    function populateSelects() {
+      const opts = state.roster.map(u => `<option value="${escapeHtml(u.toLowerCase())}">${escapeHtml(u)}</option>`).join('');
+      compP1Select.innerHTML = opts;
+      compP2Select.innerHTML = opts;
+      if (state.roster.length > 1) compP2Select.selectedIndex = 1;
+      gamesPlayerFilter.innerHTML = `<option value="all">All Group Players</option>${opts}`;
+    }
+
+    function jumpToComparator(p1, p2) {
+      compP1Select.value = p1;
+      compP2Select.value = p2;
+      switchTab('comparator');
+      renderComparator();
+    }
+
+    function renderComparator() {
+      const p1 = compP1Select.value;
+      const p2 = compP2Select.value;
+      const box = document.getElementById('comparatorContent');
+      if (!p1 || !p2 || p1 === p2) {
+        box.innerHTML = '<div class="text-sm text-slate-400">Select two different group players to compare head-to-head.</div>';
+        return;
+      }
+      const cell = state.h2hMatrix[p1]?.[p2] || { w: 0, d: 0, l: 0, games: [] };
+      const pts1 = cell.w + cell.d * 0.5;
+      const pts2 = cell.l + cell.d * 0.5;
+      const d1 = state.players[p1]?.displayName || p1;
+      const d2 = state.players[p2]?.displayName || p2;
+
+      box.innerHTML = `
+        <div class="grid grid-cols-3 items-center gap-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-5 text-center">
+          <div>
+            <div class="text-lg font-extrabold text-white">${escapeHtml(d1)}</div>
+            <div class="text-3xl font-black text-emerald-400 mt-1">${pts1}</div>
+            <div class="text-xs text-slate-400 mt-1">Wins: ${cell.w}</div>
+          </div>
+          <div>
+            <div class="text-xs uppercase tracking-wider text-slate-500">Head-to-Head Score</div>
+            <div class="text-sm font-semibold text-slate-300 mt-1">${cell.games.length} Games · ${cell.d} Draws</div>
+          </div>
+          <div>
+            <div class="text-lg font-extrabold text-white">${escapeHtml(d2)}</div>
+            <div class="text-3xl font-black text-sky-400 mt-1">${pts2}</div>
+            <div class="text-xs text-slate-400 mt-1">Wins: ${cell.l}</div>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGameCard(g, perspectiveKey = null) {
+      const dateStr = g.end_time ? new Date(g.end_time * 1000).toLocaleString() : 'Unknown date';
+      const wName = state.players[g.white]?.displayName || g.white;
+      const bName = state.players[g.black]?.displayName || g.black;
+      let badge = `<span class="text-[11px] font-semibold text-slate-400">${escapeHtml((g.time_class || 'game').toUpperCase())}</span>`;
+      if (perspectiveKey) {
+        const res = g.white === perspectiveKey ? g.whiteResult : g.blackResult;
+        if (res === 'w') badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">WIN</span>';
+        else if (res === 'd') badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200">DRAW</span>';
+        else badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">LOSS</span>';
+      }
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs">
+          <div class="flex items-center gap-2">
+            ${badge}
+            <span class="font-semibold text-white">${escapeHtml(wName)}</span>
+            <span class="text-slate-500">vs</span>
+            <span class="font-semibold text-white">${escapeHtml(bName)}</span>
+            <span class="text-slate-500 hidden sm:inline">· ${escapeHtml(formatTermination(g.whiteResult === 'w' ? g.whiteOutcome : g.blackOutcome))}</span>
+          </div>
+          <div class="flex items-center gap-3">
+            <span class="text-slate-400">${escapeHtml(dateStr)}</span>
+            ${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-semibold">View</a>` : ''}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderGamesFeed() {
+      const playerFilter = gamesPlayerFilter.value;
+      const modeFilter = gamesModeFilter.value;
+      const filtered = state.filteredGames.filter(g => {
+        if (playerFilter && playerFilter !== 'all' && g.white !== playerFilter && g.black !== playerFilter) return false;
+        if (modeFilter && modeFilter !== 'all' && g.time_class !== modeFilter) return false;
+        return true;
+      });
+      document.getElementById('gamesFeedSubtitle').textContent = `Showing ${filtered.length} of ${state.filteredGames.length} head-to-head games in selected period.`;
+      document.getElementById('gamesList').innerHTML = filtered.length
+        ? filtered.slice(0, 120).map(g => renderGameCard(g, playerFilter !== 'all' ? playerFilter : null)).join('')
+        : '<div class="text-sm text-slate-400 py-4">No head-to-head games match this filter.</div>';
+    }
+
+    function openPeriodGamesModal(playerKey, periodLabel) {
+      const secondsMap = { 'Last 24 Hours': 86400, 'Last 7 Days': 7 * 86400, 'Last 30 Days': 30 * 86400 };
+      const cutoff = Math.floor(Date.now() / 1000) - (secondsMap[periodLabel] || 30 * 86400);
+      const games = state.allGroupGames.filter(g => (g.end_time || 0) >= cutoff && (g.white === playerKey || g.black === playerKey));
+      const displayName = state.players[playerKey]?.displayName || playerKey;
+      document.getElementById('modalTitle').textContent = `${displayName} — ${periodLabel}`;
+      document.getElementById('modalSubtitle').textContent = `${games.length} head-to-head group game(s) in this window.`;
+      document.getElementById('modalGamesList').innerHTML = games.length
+        ? games.map(g => renderGameCard(g, playerKey)).join('')
+        : '<div class="text-sm text-slate-400 py-4 text-center">No group games played in this window.</div>';
+      periodGamesModal.classList.remove('hidden');
+    }
+
+    function switchTab(tabName) {
+      state.activeTab = tabName;
+      document.querySelectorAll('.tab-btn').forEach(btn => {
+        const active = btn.getAttribute('data-tab') === tabName;
+        btn.className = active
+          ? 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 cursor-pointer'
+          : 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 cursor-pointer';
+      });
+      document.querySelectorAll('.tab-panel').forEach(panel => {
+        panel.classList.toggle('hidden', panel.id !== `tab-${tabName}`);
+      });
+    }
+
+    // Keep every slider value selectable in the preset control too.
+    for (let month = 1; month <= 60; month++) {
+      if (!monthsSelect.querySelector(`option[value="${month}"]`)) {
+        const option = document.createElement('option');
+        option.value = String(month);
+        option.textContent = `${month} ${month === 1 ? 'month' : 'months'}`;
+        monthsSelect.insertBefore(option, monthsSelect.querySelector('option[value="all"]'));
+      }
+    }
+
+    function updateArchiveRangeLabel() {
+      const value = monthsSelect.value;
+      const label = value === 'all' ? 'All time' : `${value} ${Number(value) === 1 ? 'month' : 'months'}`;
+      archiveRangeLabel.textContent = label;
+      menuArchiveLabel.textContent = label;
+      archiveRangeSlider.disabled = value === 'all';
+      menuArchiveSlider.disabled = value === 'all';
+      if (value !== 'all') {
+        const months = String(Math.min(60, Math.max(1, Number(value) || 12)));
+        archiveRangeSlider.value = months;
+        menuArchiveSlider.value = months;
+      }
+    }
+
+    // --- Event Listeners ---
+    const mobileMenu = document.getElementById('mobileMenu');
+    const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
+    const mobileMenuBtn = document.getElementById('mobileMenuBtn');
+    function setMobileMenu(open) {
+      document.body.classList.toggle('menu-open', open);
+      mobileMenu.setAttribute('aria-hidden', String(!open));
+      mobileMenuBackdrop.setAttribute('aria-hidden', String(!open));
+      mobileMenuBtn.setAttribute('aria-expanded', String(open));
+      mobileMenuBtn.innerHTML = open ? '<i class="fa-solid fa-xmark text-lg"></i>' : '<i class="fa-solid fa-bars text-lg"></i>';
+    }
+    mobileMenuBtn.addEventListener('click', () => setMobileMenu(!document.body.classList.contains('menu-open')));
+    function showHomePage() {
+      setMobileMenu(false);
+      document.body.classList.remove('mobile-section-view');
+      const winnersTrack = document.querySelector('.mobile-period-winners');
+      if (winnersTrack) winnersTrack.scrollLeft = 0;
+      document.querySelectorAll('.tab-panel').forEach(panel => panel.classList.add('hidden'));
+      document.querySelectorAll('[data-menu-tab], [data-menu-home]').forEach(item => {
+        item.classList.remove('!border-emerald-400', '!bg-emerald-500/15', '!text-emerald-300');
+      });
+      document.querySelector('[data-menu-home]')?.classList.add('!border-emerald-400', '!bg-emerald-500/15', '!text-emerald-300');
+      state.activeTab = 'home';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    document.getElementById('brandHomeBtn').addEventListener('click', showHomePage);
+    document.querySelector('[data-menu-home]').addEventListener('click', showHomePage);
+    document.getElementById('closeMobileMenu').addEventListener('click', () => setMobileMenu(false));
+    mobileMenuBackdrop.addEventListener('click', () => setMobileMenu(false));
+    document.querySelectorAll('[data-menu-tab]').forEach(btn => btn.addEventListener('click', () => {
+      const selectedTab = btn.dataset.menuTab;
+      switchTab(selectedTab);
+      document.body.classList.add('mobile-section-view');
+      document.querySelectorAll('[data-menu-tab], [data-menu-home]').forEach(item => {
+        item.classList.toggle('!border-emerald-400', item === btn);
+        item.classList.toggle('!bg-emerald-500/15', item === btn);
+        item.classList.toggle('!text-emerald-300', item === btn);
+      });
+      setMobileMenu(false);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }));
+    menuArchiveSlider.addEventListener('input', () => {
+      monthsSelect.value = menuArchiveSlider.value;
+      updateArchiveRangeLabel();
+    });
+    menuArchiveSlider.addEventListener('change', () => {
+      state.autoExpandedArchive = false;
+      scanAllPlayers();
+    });
+    document.getElementById('menuScanBtn').addEventListener('click', () => {
+      setMobileMenu(false);
+      state.autoExpandedArchive = false;
+      scanAllPlayers();
+    });
+    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMobileMenu(false); });
+
+    headerRefreshBtn.addEventListener('click', () => {
+      state.autoExpandedArchive = false;
+      scanAllPlayers();
+    });
+    monthsSelect.addEventListener('change', () => {
+      updateArchiveRangeLabel();
+      state.autoExpandedArchive = false;
+      scanAllPlayers();
+    });
+    archiveRangeSlider.addEventListener('input', () => {
+      monthsSelect.value = archiveRangeSlider.value;
+      updateArchiveRangeLabel();
+    });
+    archiveRangeSlider.addEventListener('change', () => {
+      state.autoExpandedArchive = false;
+      scanAllPlayers();
+    });
+    periodSelect.addEventListener('change', () => setRangeMode(periodSelect.value));
+    specificDayInput.addEventListener('change', (e) => {
+      state.specificDay = e.target.value;
+      state.autoExpandedArchive = false;
+      ensureArchiveCoverageForRange();
+      recomputeLeague();
+      renderAllViews();
+    });
+    specificWeekInput.addEventListener('change', (e) => {
+      state.specificWeek = e.target.value;
+      state.autoExpandedArchive = false;
+      ensureArchiveCoverageForRange();
+      recomputeLeague();
+      renderAllViews();
+    });
+    specificMonthInput.addEventListener('change', (e) => {
+      state.specificMonth = e.target.value;
+      state.autoExpandedArchive = false;
+      ensureArchiveCoverageForRange();
+      recomputeLeague();
+      renderAllViews();
+    });
+    document.querySelectorAll('.tab-btn').forEach(btn => {
+      btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+    compP1Select.addEventListener('change', renderComparator);
+    compP2Select.addEventListener('change', renderComparator);
+    gamesPlayerFilter.addEventListener('change', renderGamesFeed);
+    gamesModeFilter.addEventListener('change', renderGamesFeed);
+    document.getElementById('closeModalBtn').addEventListener('click', () => periodGamesModal.classList.add('hidden'));
+    periodGamesModal.addEventListener('click', (e) => {
+      if (e.target === periodGamesModal) periodGamesModal.classList.add('hidden');
+    });
+
+    // Initial boot
+    updateArchiveRangeLabel();
+    renderRosterChips();
+    populateSelects();
+    recomputeLeague();
+    renderAllViews();
+    scanAllPlayers();
+  </script>
+</body>
+</html>
