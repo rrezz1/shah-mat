@@ -33,14 +33,12 @@
     html { scroll-behavior: smooth; }
     button, select, input { -webkit-tap-highlight-color: transparent; }
     button, select { touch-action: manipulation; }
-    .mobile-scroll { scrollbar-width: none; }
-    .mobile-scroll::-webkit-scrollbar { display: none; }
     .range-btn, .tab-btn { min-height: 42px; white-space: nowrap; }
     #archiveRangeSlider { accent-color: #34d399; width: 100%; height: 30px; cursor: pointer; }
-    #tab-leaderboard .overflow-x-auto { -webkit-overflow-scrolling: touch; }
+    #tab-leaderboard .overflow-x-auto, #tab-kampionati .overflow-x-auto { -webkit-overflow-scrolling: touch; }
     #leaderboardBody { min-width: 820px; }
     .podium-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(82%, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 12px; }
-    .podium-track::-webkit-scrollbar { display:none; }
+    .podium-track::-webkit-scrollbar { display: none; }
     .podium-track > div { scroll-snap-align: start; min-width: 0; }
     .menu-toggle { display: none; }
     .mobile-menu-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,.68); opacity: 0; visibility: hidden; transition: .22s ease; }
@@ -48,9 +46,9 @@
     body.menu-open .mobile-menu { transform: translateX(0); }
     body.menu-open .mobile-menu-backdrop { opacity: 1; visibility: visible; }
     .mobile-menu-links { display: grid; gap: 8px; }
-    .mobile-menu-links button { display:flex; align-items:center; gap:13px; width:100%; min-height:48px; padding:0 13px; border:1px solid #263449; border-radius:13px; background:#111c2d; color:#e2e8f0; text-align:left; font-size:13px; font-weight:600; }
-    .mobile-menu-links button i { width:18px; color:#34d399; text-align:center; }
-    #menuArchiveSlider { accent-color:#34d399; height:32px; cursor:pointer; }
+    .mobile-menu-links button { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 48px; padding: 0 13px; border: 1px solid #263449; border-radius: 13px; background: #111c2d; color: #e2e8f0; text-align: left; font-size: 13px; font-weight: 600; }
+    .mobile-menu-links button i { width: 18px; color: #34d399; text-align: center; }
+    #menuArchiveSlider { accent-color: #34d399; height: 32px; cursor: pointer; }
 
     /* Standalone shareable KAMPIONATI page mode */
     body.kampionati-standalone .mobile-overview,
@@ -59,22 +57,24 @@
     body.kampionati-standalone #tab-kampionati { display: block !important; }
     body.kampionati-standalone #kampionatiBackHomeBtn { display: inline-flex !important; }
 
+    @media (min-width: 768px) {
+      .podium-track { grid-auto-flow: row; grid-auto-columns: unset; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; }
+    }
+
     @media (max-width: 640px) {
       body.mobile-section-view .mobile-overview,
-      body.mobile-section-view .mobile-period-winners,
-      body.mobile-section-view .mobile-desktop-tabs { display: none !important; }
+      body.mobile-section-view .mobile-period-winners { display: none !important; }
       body.mobile-section-view main { padding-top: 12px !important; }
       .menu-toggle { display: inline-flex; }
-      #headerRefreshBtn { width:42px; padding:0; justify-content:center; }
-      #headerRefreshBtn .refresh-label { display:none; }
+      #headerRefreshBtn { width: 42px; padding: 0; justify-content: center; }
+      #headerRefreshBtn .refresh-label { display: none; }
       .mobile-menu { padding-top: max(22px, env(safe-area-inset-top)); }
-      .tab-navigation { display:none !important; }
-      main > section:first-child > .flex:first-child { display:block; }
-      main > section:first-child > .flex:first-child > div:first-child { margin-bottom:12px; }
-      #archiveRangeSlider { height:36px; }
+      .tab-navigation { display: none !important; }
+      main > section:first-child > .flex:first-child { display: block; }
+      main > section:first-child > .flex:first-child > div:first-child { margin-bottom: 12px; }
+      #archiveRangeSlider { height: 36px; }
       .podium-track { grid-auto-columns: 90%; }
       body { padding-bottom: env(safe-area-inset-bottom); }
-      header { position: sticky; }
       header > div { padding: 10px 14px; }
       header .w-11 { width: 38px; height: 38px; border-radius: 13px; }
       header h1 { font-size: 18px; }
@@ -82,44 +82,42 @@
       main { padding: 14px 12px 24px !important; gap: 14px !important; }
       .glass { backdrop-filter: blur(10px); }
       main > section:first-child { padding: 14px !important; border-radius: 18px; }
-      #rosterChips { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; }
+      #rosterChips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       #rosterChips > div { min-width: 0; padding: 8px 9px; border-radius: 12px; }
-      .period-filter-panel { align-items:stretch; gap:10px; }
-      .period-controls { flex:1 1 100%; min-width:0; }
-      .period-controls > div:last-child { flex:1; min-width:0; }
-      .period-select { width:100%; min-height:42px; }
-      .date-controls { display:flex; flex:1 1 100%; flex-wrap:wrap; align-items:center; gap:8px; width:100%; }
-      .date-controls input { flex:1 1 145px; width:100%; min-width:0; min-height:40px; padding:8px 9px; font-size:11px; }
-      #activeRangeBadge { white-space:normal; font-size:10px; }
-      #tab-leaderboard .overflow-x-auto { overflow:visible; }
-      #tab-leaderboard table { width:100%; table-layout:auto; border-collapse:separate; border-spacing:0 9px; }
-      #tab-leaderboard thead { display:none; }
-      #leaderboardBody { min-width:0 !important; display:block; }
+      .period-filter-panel { align-items: stretch; gap: 10px; }
+      .period-controls { flex: 1 1 100%; min-width: 0; }
+      .period-controls > div:last-child { flex: 1; min-width: 0; }
+      .period-select { width: 100%; min-height: 42px; }
+      .date-controls { display: flex; flex: 1 1 100%; flex-wrap: wrap; align-items: center; gap: 8px; width: 100%; }
+      .date-controls input { flex: 1 1 145px; width: 100%; min-width: 0; min-height: 40px; padding: 8px 9px; font-size: 11px; }
+      #activeRangeBadge { white-space: normal; font-size: 10px; display: inline-flex; width: fit-content; max-width: 100%; }
+      #tab-leaderboard .overflow-x-auto { overflow: visible; }
+      #tab-leaderboard table { width: 100%; table-layout: auto; border-collapse: separate; border-spacing: 0 9px; }
+      #tab-leaderboard thead { display: none; }
+      #leaderboardBody { min-width: 0 !important; display: block; }
       #leaderboardBody > tr:not(.leaderboard-details-row) {
-        display:grid; grid-template-columns:30px minmax(0,1fr) auto; grid-template-rows:auto auto;
-        align-items:center; column-gap:9px; row-gap:5px; margin:0 0 9px; padding:10px 11px;
-        background:rgba(15,23,42,.72); border:1px solid #263449; border-radius:14px;
+        display: grid; grid-template-columns: 30px minmax(0, 1fr) auto; grid-template-rows: auto auto;
+        align-items: center; column-gap: 9px; row-gap: 5px; margin: 0 0 9px; padding: 10px 11px;
+        background: rgba(15, 23, 42, .72); border: 1px solid #263449; border-radius: 14px;
       }
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td { display:block; min-width:0; padding:0 !important; border:0 !important; }
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(1) { grid-column:1; grid-row:1 / span 2; align-self:center; text-align:center; font-size:12px; }
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(2) { grid-column:2; grid-row:1; }
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(5) { grid-column:3; grid-row:1; text-align:right; font-size:13px; }
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6) { grid-column:2 / 4; grid-row:2; text-align:left; white-space:nowrap; font-size:11px; color:#a7f3d0; }
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6)::before { content:'W - L - D  '; color:#94a3b8; font-family:Inter, sans-serif; font-size:9px; letter-spacing:.08em; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td { display: block; min-width: 0; padding: 0 !important; border: 0 !important; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(1) { grid-column: 1; grid-row: 1 / span 2; align-self: center; text-align: center; font-size: 12px; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(2) { grid-column: 2; grid-row: 1; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(5) { grid-column: 3; grid-row: 1; text-align: right; font-size: 13px; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6) { grid-column: 2 / 4; grid-row: 2; text-align: left; white-space: nowrap; font-size: 11px; color: #a7f3d0; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6)::before { content: 'W - L - D  '; color: #94a3b8; font-family: Inter, sans-serif; font-size: 9px; letter-spacing: .08em; }
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(3),
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(4),
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(7),
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(8),
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(9) { display:none; }
-      #leaderboardBody > tr.leaderboard-details-row { display:block; margin:-5px 0 10px; background:rgba(2,6,23,.55); border:1px solid #263449; border-radius:0 0 14px 14px; }
-      #leaderboardBody > tr.leaderboard-details-row > td { display:block; width:100%; padding:12px !important; }
-      #leaderboardBody > tr.leaderboard-details-row .grid { grid-template-columns:minmax(0,1fr); gap:8px; max-height:280px; overflow-y:auto; overscroll-behavior:contain; padding-right:2px; }
-      #leaderboardBody > tr.leaderboard-details-row button { width:100%; min-width:0; }
-      #tab-leaderboard td:nth-child(2) .flex { gap:8px; min-width:0; }
-      #tab-leaderboard td:nth-child(2) img { width:30px; height:30px; flex:0 0 30px; }
-      #tab-leaderboard td:nth-child(2) span { font-size:13px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-      #tab-leaderboard > div:first-child p { max-width:260px; line-height:1.45; }
-      #activeRangeBadge { display: inline-flex; width: fit-content; max-width: 100%; }
+      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(9) { display: none; }
+      #leaderboardBody > tr.leaderboard-details-row { display: block; margin: -5px 0 10px; background: rgba(2, 6, 23, .55); border: 1px solid #263449; border-radius: 0 0 14px 14px; }
+      #leaderboardBody > tr.leaderboard-details-row > td { display: block; width: 100%; padding: 12px !important; }
+      #leaderboardBody > tr.leaderboard-details-row .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
+      #leaderboardBody > tr.leaderboard-details-row button { width: 100%; min-width: 0; }
+      #tab-leaderboard td:nth-child(2) .flex { gap: 8px; min-width: 0; }
+      #tab-leaderboard td:nth-child(2) img { width: 30px; height: 30px; flex: 0 0 30px; }
+      #tab-leaderboard td:nth-child(2) span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .tab-panel { border-radius: 18px; }
       #tab-leaderboard > div:first-child { padding: 14px !important; }
       #tab-matrix, #tab-comparator, #tab-games, #tab-kampionati { padding: 14px !important; }
@@ -212,10 +210,10 @@
               <i class="fa-solid fa-trophy"></i>
               <span>Go to KAMPIONATI</span>
             </button>
-            <button id="homeOpenKampionatiNewTabBtn" type="button" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-semibold transition cursor-pointer">
+            <a id="homeOpenKampionatiNewTabBtn" href="?page=kampionati#kampionati" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-arrow-up-right-from-square"></i>
               <span>Open in New Tab</span>
-            </button>
+            </a>
           </div>
         </div>
 
@@ -286,7 +284,7 @@
     </section>
 
     <!-- Daily, Weekly & Monthly Winners (Rank 1, 2, 3) -->
-    <section class="mobile-period-winners podium-track grid grid-cols-1 md:grid-cols-3 gap-4" aria-label="Daily, weekly and monthly winners">
+    <section class="mobile-period-winners podium-track gap-4" aria-label="Daily, weekly and monthly winners">
       <div class="glass border border-slate-800/90 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
@@ -375,7 +373,7 @@
       </div>
     </section>
 
-    <!-- Tab: KAMPIONATI (also usable as standalone shareable page) -->
+    <!-- Tab: KAMPIONATI (Dedicated, Shareable Page Mode) -->
     <section id="tab-kampionati" class="tab-panel hidden glass border border-amber-500/30 rounded-2xl p-4 sm:p-6 space-y-6">
       <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
         <div>
@@ -388,24 +386,47 @@
               <i class="fa-solid fa-arrow-left"></i> Back to Home
             </button>
           </div>
-          <p class="text-xs text-slate-400 mt-1">Requires <strong>5 games played minimum</strong> between every pair (not 5 wins). Ranks unlock automatically once all 21 matchups reach 5 games.</p>
+          <p class="text-xs text-slate-400 mt-1">Requires <strong>5 games played minimum</strong> between every pair (21 matchups total). Ranks unlock automatically once all 21 matchups reach 5 games.</p>
         </div>
 
         <div class="flex flex-wrap items-center gap-2">
+          <!-- Static start-time badge (no date/time picker or reset button) -->
           <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-300">
             <i class="fa-regular fa-clock"></i>
             <span>Starts from date 19, time 20:00</span>
           </div>
           <button id="kampionatiOpenTabBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-300 cursor-pointer">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> Open in New Tab
+            <i class="fa-solid fa-arrow-up-right-from-square"></i> New Tab
           </button>
           <button id="kampionatiShareBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 cursor-pointer">
-            <i class="fa-solid fa-share-nodes"></i> Copy Share Link
+            <i class="fa-solid fa-share-nodes"></i> Share Link
           </button>
         </div>
       </div>
 
-      <div id="kampionatiStatusBadge" class="text-xs font-semibold px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 w-fit"></div>
+      <!-- Albanian Rules Banner -->
+      <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs sm:text-sm text-amber-100 leading-relaxed flex items-start gap-3">
+        <i class="fa-solid fa-circle-info text-amber-400 text-base mt-0.5 shrink-0"></i>
+        <div>
+          <p class="font-bold text-amber-300 mb-1">Rregullat e Kampionatit</p>
+          <p>
+            Çdo çift lojtarësh duhet të luajë <strong>minimumi 5 ndeshje</strong> kundër njëri-tjetrit (<strong>21 përballje gjithsej</strong>).
+            Renditja finale dhe podiumi <strong>Top 1 / 2 / 3</strong> mbeten të kyçura derisa të 21 përballjet të arrijnë nga 5 ndeshje.
+            Ndeshjet pas të 5-tës vazhdojnë të numërohen dhe mund ta ndryshojnë renditjen.
+            Numërimi fillon nga <strong>data 19, ora 20:00</strong>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Status & Progress Badges -->
+      <div class="flex flex-wrap items-center gap-2.5">
+        <div id="kampionatiStatusBadge" class="text-xs font-semibold px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 w-fit">
+          Counting games from date 19, time 20:00
+        </div>
+        <div id="kampionatiMatchupProgressTopBadge" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 w-fit">
+          0 / 21 matchups completed (5g min)
+        </div>
+      </div>
 
       <!-- Locked Status Card OR Top 1, 2, 3 Podium -->
       <div id="kampionatiPodiumSection">
@@ -420,7 +441,7 @@
           <span id="kampionatiGamesCount" class="text-xs font-semibold text-slate-400">0 games</span>
         </div>
         <div class="overflow-x-auto">
-          <table class="w-full text-left border-collapse text-sm">
+          <table class="w-full min-w-[640px] text-left border-collapse text-sm">
             <thead>
               <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/40">
                 <th class="py-3 px-4">Rank</th>
@@ -428,7 +449,7 @@
                 <th class="py-3 px-4">H2H Beats</th>
                 <th class="py-3 px-4">Direct Matchups</th>
                 <th class="py-3 px-4">Pts</th>
-                <th class="py-3 px-4">W - L - D</th>
+                <th class="py-3 px-4 whitespace-nowrap">W - L - D</th>
                 <th class="py-3 px-4">Games</th>
               </tr>
             </thead>
@@ -447,7 +468,7 @@
             </h3>
             <p class="text-[11px] text-slate-400 mt-0.5">Click any pending matchup to jump directly to the 1v1 Comparator.</p>
           </div>
-          <span id="kampionatiMatchupProgressBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300">0 / 21 completed</span>
+          <span id="kampionatiMatchupProgressBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300">0 / 21 completed (5g min)</span>
         </div>
         <div id="kampionatiPendingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
       </div>
@@ -534,7 +555,7 @@
     const MIN_H2H_GAMES = 5;
 
     /**
-     * Synchronously build default player objects so the UI always renders all 6
+     * Synchronously build default player objects so the UI always renders all 7
      * members immediately before any Chess.com API request finishes.
      */
     function createDefaultPlayers() {
@@ -556,7 +577,7 @@
       return map;
     }
 
-    let state = {
+    const state = {
       roster: [...DEFAULT_PLAYERS],
       players: createDefaultPlayers(),
       allGroupGames: [],
@@ -730,15 +751,20 @@
       }
     }
 
+    /**
+     * Offline sample Kampionati games used when Chess.com API is unreachable or blocked in preview.
+     */
     function buildOfflineSampleGames() {
-      const baseTs = Math.floor(new Date('2026-12-19T20:15:00').getTime() / 1000);
+      const baseTs = Math.floor(new Date(DEFAULT_KAMPIONATI_START).getTime() / 1000) + 900;
       const samples = [
         { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 0 },
         { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 420 },
         { white: 'fitast', black: 'gzimi26', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 900 },
         { white: 'agon80', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 1500 },
         { white: 'zeqa007a', black: 'memiixk', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 2100 },
-        { white: 'memiixk', black: 'rrezz1', wRes: 'w', bRes: 'l', tc: 'bullet', offset: 2700 }
+        { white: 'memiixk', black: 'rrezz1', wRes: 'w', bRes: 'l', tc: 'bullet', offset: 2700 },
+        { white: 'ditiii110', black: 'agon80', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 3300 },
+        { white: 'rrezz1', black: 'ditiii110', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 3900 }
       ];
       return samples.map((d, idx) => ({
         key: `sample_${idx}`,
@@ -769,28 +795,38 @@
       let failedProfiles = 0;
 
       try {
-        scanStatusText.textContent = 'Loading Chess.com profiles...';
-        for (let i = 0; i < state.roster.length; i++) {
-          const displayName = state.roster[i];
-          const lower = displayName.toLowerCase();
-          try {
-            const profile = await fetchJson(`https://api.chess.com/pub/player/${encodeURIComponent(lower)}`, 8000);
+        // 1. Fetch profiles in parallel using Promise.allSettled with a 5-second timeout
+        scanStatusText.textContent = 'Loading Chess.com profiles in parallel...';
+        const profileResults = await Promise.allSettled(
+          state.roster.map(async (displayName) => {
+            const lower = displayName.toLowerCase();
+            const profile = await fetchJson(`https://api.chess.com/pub/player/${encodeURIComponent(lower)}`, 5000);
+            return { lower, profile };
+          })
+        );
+
+        profileResults.forEach((result, idx) => {
+          const lower = state.roster[idx].toLowerCase();
+          if (result.status === 'fulfilled' && result.value?.profile) {
+            const { profile } = result.value;
             if (profile.avatar) newPlayers[lower].avatar = profile.avatar;
             if (profile.url) newPlayers[lower].url = profile.url;
             appendLog(`Loaded profile: ${lower}`);
-          } catch (err) {
+          } else {
             failedProfiles++;
-            appendLog(`Profile fallback for ${lower} (${err.name === 'AbortError' ? 'timeout' : err.message})`);
+            const reason = result.reason?.name === 'AbortError' ? 'timeout' : (result.reason?.message || 'error');
+            appendLog(`Profile fallback for ${lower} (${reason})`);
           }
-          const pct = Math.round(((i + 1) / (state.roster.length * 2)) * 100);
-          scanPercentText.textContent = `${pct}%`;
-          scanProgressBar.style.width = `${pct}%`;
-        }
+        });
+
+        scanPercentText.textContent = '40%';
+        scanProgressBar.style.width = '40%';
 
         // Update avatars immediately
         state.players = newPlayers;
         renderRosterChips();
 
+        // 2. Fetch archives with an 8-second timeout
         const limitVal = monthsSelect.value;
         const maxArchives = limitVal === 'all' ? Infinity : parseInt(limitVal, 10);
 
@@ -843,14 +879,14 @@
           }
 
           appendLog(`Scanned ${archiveCount} archive(s) for ${lower} — ${addedForPlayer} new group game(s)`);
-          const pct = 50 + Math.round(((i + 1) / state.roster.length) * 50);
+          const pct = 40 + Math.round(((i + 1) / state.roster.length) * 60);
           scanPercentText.textContent = `${pct}%`;
           scanProgressBar.style.width = `${pct}%`;
         }
 
         if (groupGames.length === 0 && failedProfiles === state.roster.length) {
           groupGames.push(...buildOfflineSampleGames());
-          appendLog('Chess.com API unreachable — loaded offline sample games for preview.');
+          appendLog('Chess.com API unreachable — loaded offline sample Kampionati games for preview.');
         }
 
         groupGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
@@ -1134,7 +1170,7 @@
         .slice(0, 3);
     }
 
-    // --- KAMPIONATI Computation (5 games minimum per unique pair) ---
+    // --- KAMPIONATI Computation (5 games minimum per unique pair, 21 matchups total) ---
     function computeKampionati() {
       const startSec = getKampionatiStartSec();
       const games = state.allGroupGames.filter(g => (g.end_time || 0) >= startSec);
@@ -1190,7 +1226,7 @@
         else { pair[w][b].l++; pair[b][w].w++; }
       }
 
-      // Check all 15 unique pairs for 5 games minimum played
+      // Check all 21 unique pairs for 5 games minimum played
       const pendingMatchups = [];
       let completedMatchups = 0;
       const totalMatchups = (keys.length * (keys.length - 1)) / 2;
@@ -1282,7 +1318,7 @@
         return `
           <div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-slate-900 border border-slate-800 text-xs font-medium text-slate-200">
             <img src="${escapeHtml(avatar)}" alt="${escapeHtml(u)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-5 h-5 rounded-full object-cover" />
-            <span>${escapeHtml(u)}</span>
+            <span class="truncate">${escapeHtml(u)}</span>
           </div>
         `;
       }).join('');
@@ -1319,7 +1355,6 @@
 
     function renderKampionati() {
       const {
-        startSec,
         games,
         standings,
         top3,
@@ -1329,14 +1364,10 @@
         allMatchupsComplete
       } = computeKampionati();
 
-      const startDate = new Date(startSec * 1000);
-      const startLabel = startDate.toLocaleString(undefined, {
-        weekday: 'short', year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit'
-      });
-
-      document.getElementById('kampionatiStatusBadge').textContent = 'Starts from date 19, time 20:00';
+      document.getElementById('kampionatiStatusBadge').textContent = 'Counting games from date 19, time 20:00';
+      document.getElementById('kampionatiMatchupProgressTopBadge').textContent = `${completedMatchups} / ${totalMatchups} matchups completed (5g min)`;
+      document.getElementById('kampionatiMatchupProgressBadge').textContent = `${completedMatchups} / ${totalMatchups} completed (5g min)`;
       document.getElementById('kampionatiGamesCount').textContent = `${games.length} game(s)`;
-      document.getElementById('kampionatiMatchupProgressBadge').textContent = `${completedMatchups} / ${totalMatchups} completed`;
 
       const podiumTitleEl = document.getElementById('kampionatiPodiumTitle');
       const podiumEl = document.getElementById('kampionatiPodium');
@@ -1346,9 +1377,9 @@
         podiumEl.innerHTML = `
           <div class="md:col-span-3 rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/5 p-6 text-center">
             <i class="fa-solid fa-lock text-amber-400 text-2xl"></i>
-            <p class="mt-2 text-sm font-extrabold text-white">Top 1 · 2 · 3 Hidden</p>
+            <p class="mt-2 text-sm font-extrabold text-white">Top 1 · 2 · 3 Locked</p>
             <p class="mt-1 text-xs text-slate-300">
-              <strong class="text-amber-300">${completedMatchups} / ${totalMatchups} matchups completed</strong> — Ranks unlock when every pair plays at least <strong>${MIN_H2H_GAMES} games</strong>.
+              <strong class="text-amber-300">${completedMatchups} / ${totalMatchups} matchups completed (5g min)</strong> — Final ranks and the Top 1 / 2 / 3 podium unlock once every pair plays at least <strong>${MIN_H2H_GAMES} games</strong>.
             </p>
           </div>
         `;
@@ -1375,7 +1406,7 @@
                 <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-11 h-11 rounded-full object-cover border border-slate-700" />
                 <div class="min-w-0">
                   <div class="text-base font-extrabold text-white truncate">${escapeHtml(p.displayName)}</div>
-                  <div class="text-xs text-slate-300 mt-0.5">${p.pts} pts · ${p.w}W-${p.l}L-${p.d}D</div>
+                  <div class="text-xs text-slate-300 mt-0.5 tabular-nums">${p.pts} pts · <span class="text-emerald-400 font-semibold">${p.w}W</span>-<span class="text-rose-400 font-semibold">${p.l}L</span>-<span class="text-slate-300 font-semibold">${p.d}D</span></div>
                 </div>
               </div>
               <div class="pt-2 border-t border-slate-800/70 text-[11px] space-y-0.5">
@@ -1401,14 +1432,20 @@
                 <span class="font-semibold text-white">${escapeHtml(p.displayName)}</span>
               </div>
             </td>
-            <td class="py-3 px-4 font-bold text-amber-300">${p.h2hWinsCount}</td>
+            <td class="py-3 px-4 font-bold text-amber-300 tabular-nums">${p.h2hWinsCount}</td>
             <td class="py-3 px-4 text-xs">
               ${p.beats.length ? `<span class="text-emerald-300">▲ ${escapeHtml(p.beats.join(', '))}</span>` : '<span class="text-slate-500">—</span>'}
               ${p.losesTo.length ? `<div class="text-rose-300 mt-0.5">▼ ${escapeHtml(p.losesTo.join(', '))}</div>` : ''}
             </td>
-            <td class="py-3 px-4 font-semibold text-white">${p.pts}</td>
-            <td class="py-3 px-4 text-xs font-mono text-slate-300">${p.w} - ${p.l} - ${p.d}</td>
-            <td class="py-3 px-4 text-slate-300">${p.games.length}</td>
+            <td class="py-3 px-4 font-semibold text-white tabular-nums">${p.pts}</td>
+            <td class="py-3 px-4 text-xs font-mono whitespace-nowrap tabular-nums">
+              <span class="text-emerald-400 font-bold">${p.w}</span>
+              <span class="text-slate-500 mx-0.5">-</span>
+              <span class="text-rose-400 font-bold">${p.l}</span>
+              <span class="text-slate-500 mx-0.5">-</span>
+              <span class="text-slate-300 font-bold">${p.d}</span>
+            </td>
+            <td class="py-3 px-4 text-slate-300 tabular-nums">${p.games.length}</td>
           </tr>
         `;
       }).join('');
@@ -1429,7 +1466,7 @@
                 <span class="truncate">${escapeHtml(m.p1Name)} <span class="text-slate-500 font-normal">vs</span> ${escapeHtml(m.p2Name)}</span>
                 <span class="text-[10px] font-semibold text-amber-300 shrink-0">${m.remaining} left</span>
               </div>
-              <div class="text-[11px] text-slate-400 mt-1">${m.played} / ${MIN_H2H_GAMES} games played</div>
+              <div class="text-[11px] text-slate-400 mt-1 tabular-nums">${m.played} / ${MIN_H2H_GAMES} games played</div>
               <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
                 <div class="h-full bg-amber-400 transition-all" style="width:${pct}%"></div>
               </div>
@@ -1475,7 +1512,7 @@
                   <span>${escapeHtml(u)}</span>
                   <span class="text-slate-400">${total}g</span>
                 </div>
-                <div class="text-[11px] text-slate-400 mt-1">${cell.w}W · ${cell.d}D · ${cell.l}L (${pct}%)</div>
+                <div class="text-[11px] text-slate-400 mt-1 tabular-nums">${cell.w}W · ${cell.d}D · ${cell.l}L (${pct}%)</div>
                 <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
                   <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
                 </div>
@@ -1492,12 +1529,12 @@
                 <span class="font-semibold text-white">${escapeHtml(p.displayName)}</span>
               </div>
             </td>
-            <td class="py-3.5 px-4 font-bold text-emerald-400">${p.powerRating}</td>
-            <td class="py-3.5 px-4 font-mono text-slate-200">${p.groupElo}</td>
-            <td class="py-3.5 px-4 font-semibold text-white">${p.h2h.pts}</td>
-            <td class="py-3.5 px-4 text-xs font-mono text-slate-300">${p.h2h.w} - ${p.h2h.l} - ${p.h2h.d}</td>
-            <td class="py-3.5 px-4 text-slate-300">${p.h2h.games}</td>
-            <td class="py-3.5 px-4 text-slate-300">${p.h2h.winRate}%</td>
+            <td class="py-3.5 px-4 font-bold text-emerald-400 tabular-nums">${p.powerRating}</td>
+            <td class="py-3.5 px-4 font-mono text-slate-200 tabular-nums">${p.groupElo}</td>
+            <td class="py-3.5 px-4 font-semibold text-white tabular-nums">${p.h2h.pts}</td>
+            <td class="py-3.5 px-4 text-xs font-mono whitespace-nowrap tabular-nums text-slate-300">${p.h2h.w} - ${p.h2h.l} - ${p.h2h.d}</td>
+            <td class="py-3.5 px-4 text-slate-300 tabular-nums">${p.h2h.games}</td>
+            <td class="py-3.5 px-4 text-slate-300 tabular-nums">${p.h2h.winRate}%</td>
             <td class="py-3.5 px-4 text-xs text-slate-400">
               ${p.bestVictim ? `<span class="text-emerald-400">▲ ${escapeHtml(p.bestVictim)}</span>` : '—'}
               ${p.nemesis ? ` · <span class="text-rose-400">▼ ${escapeHtml(p.nemesis)}</span>` : ''}
@@ -1507,7 +1544,7 @@
             <tr class="leaderboard-details-row bg-slate-950/60">
               <td colspan="9" class="p-4">
                 <div class="text-xs font-semibold text-slate-300 mb-2.5">Head-to-Head Breakdown for ${escapeHtml(p.displayName)}</div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-5 gap-2.5">${opponentsHtml}</div>
+                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">${opponentsHtml}</div>
               </td>
             </tr>
           ` : ''}
@@ -1586,16 +1623,16 @@
         <div class="grid grid-cols-3 items-center gap-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-5 text-center">
           <div>
             <div class="text-lg font-extrabold text-white">${escapeHtml(d1)}</div>
-            <div class="text-3xl font-black text-emerald-400 mt-1">${pts1}</div>
+            <div class="text-3xl font-black text-emerald-400 mt-1 tabular-nums">${pts1}</div>
             <div class="text-xs text-slate-400 mt-1">Wins: ${cell.w}</div>
           </div>
           <div>
             <div class="text-xs uppercase tracking-wider text-slate-500">Head-to-Head Score</div>
-            <div class="text-sm font-semibold text-slate-300 mt-1">${cell.games.length} Games · ${cell.d} Draws</div>
+            <div class="text-sm font-semibold text-slate-300 mt-1 tabular-nums">${cell.games.length} Games · ${cell.d} Draws</div>
           </div>
           <div>
             <div class="text-lg font-extrabold text-white">${escapeHtml(d2)}</div>
-            <div class="text-3xl font-black text-sky-400 mt-1">${pts2}</div>
+            <div class="text-3xl font-black text-sky-400 mt-1 tabular-nums">${pts2}</div>
             <div class="text-xs text-slate-400 mt-1">Wins: ${cell.l}</div>
           </div>
         </div>
@@ -1745,7 +1782,6 @@
       switchTab('kampionati');
       document.getElementById('tab-kampionati').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    document.getElementById('homeOpenKampionatiNewTabBtn').addEventListener('click', openKampionatiInNewTab);
     document.getElementById('kampionatiOpenTabBtn').addEventListener('click', openKampionatiInNewTab);
     document.getElementById('kampionatiShareBtn').addEventListener('click', copyShareLink);
     document.getElementById('kampionatiBackHomeBtn').addEventListener('click', exitKampionatiStandalone);
