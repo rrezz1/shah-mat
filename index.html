@@ -1,13 +1,13 @@
 <!DOCTYPE html>
-<html lang="en" class="dark">
+<html lang="sq" class="dark">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>SHAH-MAT — Head-to-Head Chess League</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>SHAH-MAT — KAMPIONATI & Head-to-Head Chess League</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css" />
   <script>
     tailwind.config = {
@@ -29,7 +29,6 @@
     ::-webkit-scrollbar-thumb { background: #1e293b; border-radius: 9999px; }
     ::-webkit-scrollbar-thumb:hover { background: #334155; }
 
-    /* Mobile-first refinements */
     html { scroll-behavior: smooth; }
     button, select, input { -webkit-tap-highlight-color: transparent; }
     button, select { touch-action: manipulation; }
@@ -37,12 +36,14 @@
     #archiveRangeSlider { accent-color: #34d399; width: 100%; height: 30px; cursor: pointer; }
     #tab-leaderboard .overflow-x-auto, #tab-kampionati .overflow-x-auto { -webkit-overflow-scrolling: touch; }
     #leaderboardBody { min-width: 820px; }
-    .podium-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(82%, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 12px; }
+
+    .podium-track { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(84%, 1fr); overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; gap: 12px; }
     .podium-track::-webkit-scrollbar { display: none; }
     .podium-track > div { scroll-snap-align: start; min-width: 0; }
+
     .menu-toggle { display: none; }
-    .mobile-menu-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,.68); opacity: 0; visibility: hidden; transition: .22s ease; }
-    .mobile-menu { position: fixed; z-index: 61; top: 0; right: 0; width: min(86vw, 360px); height: 100dvh; padding: 22px 18px calc(24px + env(safe-area-inset-bottom)); background: #0b1220; border-left: 1px solid #263449; transform: translateX(105%); transition: transform .24s ease; overflow-y: auto; box-shadow: -18px 0 50px rgba(0,0,0,.35); }
+    .mobile-menu-backdrop { position: fixed; inset: 0; z-index: 60; background: rgba(2,6,23,.7); opacity: 0; visibility: hidden; transition: .22s ease; }
+    .mobile-menu { position: fixed; z-index: 61; top: 0; right: 0; width: min(86vw, 360px); height: 100dvh; padding: 22px 18px calc(24px + env(safe-area-inset-bottom)); background: #0b1220; border-left: 1px solid #263449; transform: translateX(105%); transition: transform .24s ease; overflow-y: auto; box-shadow: -18px 0 50px rgba(0,0,0,.4); }
     body.menu-open .mobile-menu { transform: translateX(0); }
     body.menu-open .mobile-menu-backdrop { opacity: 1; visibility: visible; }
     .mobile-menu-links { display: grid; gap: 8px; }
@@ -50,12 +51,22 @@
     .mobile-menu-links button i { width: 18px; color: #34d399; text-align: center; }
     #menuArchiveSlider { accent-color: #34d399; height: 32px; cursor: pointer; }
 
-    /* Standalone shareable KAMPIONATI page mode */
+    @keyframes sheetSlideUp {
+      from { transform: translateY(28px); opacity: 0; }
+      to { transform: translateY(0); opacity: 1; }
+    }
+    .sheet-animate { animation: sheetSlideUp 0.22s ease-out; }
+
     body.kampionati-standalone .mobile-overview,
     body.kampionati-standalone .mobile-period-winners,
     body.kampionati-standalone .tab-navigation { display: none !important; }
     body.kampionati-standalone #tab-kampionati { display: block !important; }
     body.kampionati-standalone #kampionatiBackHomeBtn { display: inline-flex !important; }
+
+    .accordion-body { display: none; }
+    .accordion-item.is-open .accordion-body { display: block; }
+    .accordion-item.is-open .accordion-chevron { transform: rotate(180deg); }
+    .accordion-chevron { transition: transform 0.2s ease; }
 
     @media (min-width: 768px) {
       .podium-track { grid-auto-flow: row; grid-auto-columns: unset; grid-template-columns: repeat(3, minmax(0, 1fr)); overflow-x: visible; }
@@ -70,17 +81,12 @@
       #headerRefreshBtn .refresh-label { display: none; }
       .mobile-menu { padding-top: max(22px, env(safe-area-inset-top)); }
       .tab-navigation { display: none !important; }
-      main > section:first-child > .flex:first-child { display: block; }
-      main > section:first-child > .flex:first-child > div:first-child { margin-bottom: 12px; }
-      #archiveRangeSlider { height: 36px; }
-      .podium-track { grid-auto-columns: 90%; }
       body { padding-bottom: env(safe-area-inset-bottom); }
       header > div { padding: 10px 14px; }
       header .w-11 { width: 38px; height: 38px; border-radius: 13px; }
       header h1 { font-size: 18px; }
-      #headerRefreshBtn { padding: 10px 12px; min-height: 42px; font-size: 11px; }
-      main { padding: 14px 12px 24px !important; gap: 14px !important; }
-      .glass { backdrop-filter: blur(10px); }
+      #headerRefreshBtn { min-height: 42px; }
+      main { padding: 12px 12px 28px !important; gap: 14px !important; }
       main > section:first-child { padding: 14px !important; border-radius: 18px; }
       #rosterChips { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
       #rosterChips > div { min-width: 0; padding: 8px 9px; border-radius: 12px; }
@@ -105,7 +111,6 @@
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(2) { grid-column: 2; grid-row: 1; }
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(5) { grid-column: 3; grid-row: 1; text-align: right; font-size: 13px; }
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6) { grid-column: 2 / 4; grid-row: 2; text-align: left; white-space: nowrap; font-size: 11px; color: #a7f3d0; }
-      #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(6)::before { content: 'W - L - D  '; color: #94a3b8; font-family: Inter, sans-serif; font-size: 9px; letter-spacing: .08em; }
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(3),
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(4),
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(7),
@@ -113,35 +118,20 @@
       #leaderboardBody > tr:not(.leaderboard-details-row) > td:nth-child(9) { display: none; }
       #leaderboardBody > tr.leaderboard-details-row { display: block; margin: -5px 0 10px; background: rgba(2, 6, 23, .55); border: 1px solid #263449; border-radius: 0 0 14px 14px; }
       #leaderboardBody > tr.leaderboard-details-row > td { display: block; width: 100%; padding: 12px !important; }
-      #leaderboardBody > tr.leaderboard-details-row .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; max-height: 280px; overflow-y: auto; overscroll-behavior: contain; padding-right: 2px; }
-      #leaderboardBody > tr.leaderboard-details-row button { width: 100%; min-width: 0; }
-      #tab-leaderboard td:nth-child(2) .flex { gap: 8px; min-width: 0; }
-      #tab-leaderboard td:nth-child(2) img { width: 30px; height: 30px; flex: 0 0 30px; }
-      #tab-leaderboard td:nth-child(2) span { font-size: 13px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .tab-panel { border-radius: 18px; }
-      #tab-leaderboard > div:first-child { padding: 14px !important; }
+      #leaderboardBody > tr.leaderboard-details-row .grid { grid-template-columns: minmax(0, 1fr); gap: 8px; max-height: 280px; overflow-y: auto; }
       #tab-matrix, #tab-comparator, #tab-games, #tab-kampionati { padding: 14px !important; }
       #tab-comparator select, #tab-games select { min-height: 44px; width: 100%; }
       #tab-comparator > div:first-child { display: grid; grid-template-columns: 1fr auto 1fr; gap: 8px; }
-      #tab-comparator > div:first-child span { align-self: center; }
-      #comparatorContent .grid { gap: 8px; padding: 14px; }
-      #comparatorContent .text-lg { font-size: 13px; overflow-wrap: anywhere; }
-      #comparatorContent .text-3xl { font-size: 26px; }
-      #gamesList > div { padding: 12px; }
-      #gamesList .flex.items-center.gap-2 { flex-wrap: wrap; }
-      #scanProgressBox { padding: 12px; }
-      #scanLog { max-height: 100px; }
       footer { padding: 18px 14px; font-size: 10px; }
     }
   </style>
 </head>
-<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200">
+<body class="min-h-screen flex flex-col selection:bg-emerald-500/30 selection:text-emerald-200 mobile-section-view">
   <!-- Header -->
   <header class="sticky top-0 z-30 border-b border-slate-800/80 bg-slate-950/90 backdrop-blur-md">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap items-center justify-between gap-3">
-      <button id="brandHomeBtn" type="button" aria-label="Go to home" title="Home" class="flex items-center gap-3 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex items-center justify-between gap-3">
+      <button id="brandHomeBtn" type="button" aria-label="Kryefaqja" title="Kryefaqja" class="flex items-center gap-3 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-emerald-400">
         <div class="w-11 h-11 rounded-2xl bg-gradient-to-br from-emerald-400 via-teal-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-950/60">
-          <!-- Custom SVG Chess King Logo -->
           <svg viewBox="0 0 36 36" class="w-7 h-7 text-white" fill="currentColor" aria-hidden="true">
             <path d="M17 4h2v3h3v2h-3v2.3c2.4.5 4.5 2.1 5.5 4.4.4.9-.2 1.9-1.2 1.9H12.7c-1 0-1.6-1-1.2-1.9 1-2.3 3.1-3.9 5.5-4.4V9h-3V7h3V4zm-5.5 16h13l-1.6 5.2H13.1L11.5 20zM10 27.5h16c1.1 0 2 .9 2 2V31H8v-1.5c0-1.1.9-2 2-2z" />
           </svg>
@@ -155,92 +145,87 @@
 
       <div class="flex items-center gap-2">
         <span id="lastScanLabel" class="hidden sm:inline-block text-xs text-slate-400 bg-slate-900 border border-slate-800 px-3 py-1.5 rounded-xl">
-          Not scanned yet
+          Duke u përditësuar...
         </span>
         <button id="headerRefreshBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 hover:bg-emerald-400 text-slate-950 transition shadow-lg shadow-emerald-950/50 cursor-pointer">
           <i id="refreshIcon" class="fa-solid fa-rotate"></i>
-          <span class="refresh-label">Refresh</span>
+          <span class="refresh-label">Rifresko</span>
         </button>
-        <button id="mobileMenuBtn" type="button" aria-label="Open menu" aria-expanded="false" class="menu-toggle inline-flex items-center justify-center w-11 h-11 rounded-xl border border-slate-700 bg-slate-900 text-white hover:border-emerald-400">
+        <button id="mobileMenuBtn" type="button" aria-label="Hap menynë" aria-expanded="false" class="menu-toggle inline-flex items-center justify-center w-11 h-11 rounded-xl border border-slate-700 bg-slate-900 text-white hover:border-emerald-400">
           <i class="fa-solid fa-bars text-lg"></i>
         </button>
       </div>
     </div>
   </header>
 
-  <!-- Compact mobile menu -->
+  <!-- Mobile Menu -->
   <div id="mobileMenuBackdrop" class="mobile-menu-backdrop" aria-hidden="true"></div>
-  <aside id="mobileMenu" class="mobile-menu" aria-label="Main menu" aria-hidden="true">
+  <aside id="mobileMenu" class="mobile-menu" aria-label="Menyja kryesore" aria-hidden="true">
     <div class="flex items-center justify-between mb-5">
       <div>
         <p class="text-xs uppercase tracking-widest text-emerald-400 font-bold">SHAH-MAT</p>
-        <h2 class="text-lg font-bold text-white">Menu &amp; settings</h2>
+        <h2 class="text-lg font-bold text-white">Menyja &amp; cilësimet</h2>
       </div>
-      <button id="closeMobileMenu" type="button" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-200" aria-label="Close menu"><i class="fa-solid fa-xmark"></i></button>
+      <button id="closeMobileMenu" type="button" class="w-10 h-10 rounded-xl bg-slate-800 text-slate-200" aria-label="Mbyll menynë"><i class="fa-solid fa-xmark"></i></button>
     </div>
-    <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-2">Navigate</p>
+    <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold mb-2">Navigo</p>
     <nav class="mobile-menu-links">
-      <button type="button" data-menu-home><i class="fa-solid fa-house"></i>Home</button>
-      <button type="button" data-menu-tab="kampionati"><i class="fa-solid fa-trophy text-amber-400"></i>KAMPIONATI</button>
+      <button type="button" data-menu-tab="kampionati" class="!border-amber-400/60 !bg-amber-500/10 !text-amber-300"><i class="fa-solid fa-trophy !text-amber-400"></i>KAMPIONATI</button>
+      <button type="button" data-menu-home><i class="fa-solid fa-house"></i>Kryefaqja &amp; Podiumet</button>
       <button type="button" data-menu-tab="leaderboard"><i class="fa-solid fa-ranking-star"></i>Leaderboard</button>
-      <button type="button" data-menu-tab="matrix"><i class="fa-solid fa-table-cells"></i>Head-to-head matrix</button>
-      <button type="button" data-menu-tab="comparator"><i class="fa-solid fa-code-compare"></i>1v1 comparator</button>
-      <button type="button" data-menu-tab="games"><i class="fa-solid fa-chess-board"></i>Group games</button>
+      <button type="button" data-menu-tab="matrix"><i class="fa-solid fa-table-cells"></i>H2H Matrix</button>
+      <button type="button" data-menu-tab="comparator"><i class="fa-solid fa-code-compare"></i>1v1 Comparator</button>
+      <button type="button" data-menu-tab="games"><i class="fa-solid fa-chess-board"></i>Group Games</button>
     </nav>
     <div class="border-t border-slate-800 my-5"></div>
     <div class="flex items-center justify-between mb-2">
-      <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Archive range</p>
-      <span id="menuArchiveLabel" class="text-xs font-bold text-emerald-300">1 month</span>
+      <p class="text-[11px] uppercase tracking-wider text-slate-500 font-bold">Arkiva e lojërave</p>
+      <span id="menuArchiveLabel" class="text-xs font-bold text-emerald-300">1 muaj</span>
     </div>
-    <input id="menuArchiveSlider" type="range" min="1" max="60" step="1" value="1" aria-label="Choose archive months" class="w-full accent-emerald-400" />
-    <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>1 month</span><span>5 years</span></div>
-    <button id="menuScanBtn" type="button" class="w-full mt-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm"><i class="fa-solid fa-rotate mr-2"></i>Scan selected range</button>
+    <input id="menuArchiveSlider" type="range" min="1" max="60" step="1" value="1" aria-label="Zgjidh muajt e arkivës" class="w-full accent-emerald-400" />
+    <div class="flex justify-between text-[10px] text-slate-500 mt-1"><span>1 muaj</span><span>5 vite</span></div>
+    <button id="menuScanBtn" type="button" class="w-full mt-5 py-3 rounded-xl bg-emerald-400 text-slate-950 font-bold text-sm"><i class="fa-solid fa-rotate mr-2"></i>Skano arkivën</button>
   </aside>
 
   <!-- Main Content -->
-  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-6 space-y-6">
+  <main class="flex-1 max-w-7xl w-full mx-auto px-4 sm:px-6 py-5 space-y-5">
     <!-- Controls & Roster Card -->
     <section class="mobile-overview glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Locked Group Roster (100% Head-to-Head Only)</h2>
-          <p class="text-xs text-slate-400 mt-0.5">All rankings, ratings, podiums, and stats count only games played between these 7 Chess.com accounts.</p>
+          <h2 class="text-sm font-bold uppercase tracking-wider text-slate-300">Grupi i Mbyllur (7 Lojtarë · Vetëm H2H)</h2>
+          <p class="text-xs text-slate-400 mt-0.5">Të gjitha renditjet dhe statistikat llogarisin vetëm lojërat e luajtura ndërmjet këtyre 7 llogarive të Chess.com.</p>
           <div class="mt-3 flex flex-wrap items-center gap-2">
             <button id="homeGoKampionatiBtn" type="button" class="inline-flex items-center gap-2 px-4 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-slate-950 text-xs sm:text-sm font-extrabold transition shadow-lg shadow-amber-950/40 cursor-pointer">
               <i class="fa-solid fa-trophy"></i>
-              <span>Go to KAMPIONATI</span>
+              <span>Shko te KAMPIONATI</span>
             </button>
             <a id="homeOpenKampionatiNewTabBtn" href="?page=kampionati#kampionati" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-3.5 py-2.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-amber-300 text-xs font-semibold transition cursor-pointer">
               <i class="fa-solid fa-arrow-up-right-from-square"></i>
-              <span>Open in New Tab</span>
+              <span>Hap në Tab të Ri</span>
             </a>
           </div>
         </div>
 
         <div class="w-full sm:w-auto sm:min-w-[280px] rounded-2xl bg-slate-950/70 border border-slate-800 p-3 space-y-2">
           <div class="flex items-center justify-between gap-3 text-xs">
-            <label for="archiveRangeSlider" class="font-semibold text-slate-300">Archive history</label>
-            <span id="archiveRangeLabel" class="font-bold text-emerald-300 tabular-nums">1 month</span>
+            <label for="archiveRangeSlider" class="font-semibold text-slate-300">Arkiva e historisë</label>
+            <span id="archiveRangeLabel" class="font-bold text-emerald-300 tabular-nums">1 muaj</span>
           </div>
-          <input id="archiveRangeSlider" type="range" min="1" max="60" step="1" value="1" aria-label="Archive history in months" />
-          <div class="flex justify-between text-[10px] text-slate-500"><span>1 month</span><span>12 months</span><span>36 months</span><span>5 years</span></div>
+          <input id="archiveRangeSlider" type="range" min="1" max="60" step="1" value="1" aria-label="Arkiva në muaj" />
+          <div class="flex justify-between text-[10px] text-slate-500"><span>1m</span><span>12m</span><span>36m</span><span>5 vite</span></div>
           <div class="flex items-center justify-between gap-2">
-            <span class="text-[10px] text-slate-500">Or choose a preset</span>
+            <span class="text-[10px] text-slate-500">Ose zgjidh periudhën</span>
             <select id="monthsSelect" class="bg-slate-900 border border-slate-700 rounded-lg px-2.5 py-2 text-xs text-slate-200 focus:border-emerald-500 outline-none cursor-pointer">
-              <option value="1" selected>1 month</option><option value="2">2 months</option><option value="3">3 months</option>
-              <option value="4">4 months</option><option value="6">6 months</option><option value="9">9 months</option>
-              <option value="12">12 months</option><option value="18">18 months</option><option value="24">2 years</option>
-              <option value="36">3 years</option><option value="48">4 years</option><option value="60">5 years</option>
-              <option value="all">All time</option>
+              <option value="1" selected>1 muaj</option>
+              <option value="all">Të gjitha</option>
             </select>
           </div>
         </div>
       </div>
 
-      <!-- Roster Chips -->
       <div id="rosterChips" class="flex flex-wrap gap-2"></div>
 
-      <!-- Unified period filter -->
       <div class="pt-4 border-t border-slate-800/80">
         <div class="period-filter-panel flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/55 p-3 sm:p-3.5">
           <div class="period-controls flex items-center gap-3 min-w-0">
@@ -248,50 +233,47 @@
               <i class="fa-solid fa-calendar-days"></i>
             </div>
             <div class="flex flex-col gap-1 min-w-0">
-              <label for="periodSelect" class="text-[10px] font-bold uppercase tracking-[.14em] text-slate-400">Filter games by period</label>
+              <label for="periodSelect" class="text-[10px] font-bold uppercase tracking-[.14em] text-slate-400">Filtro lojërat sipas periudhës</label>
               <div class="relative">
                 <select id="periodSelect" class="period-select w-full sm:min-w-[210px] appearance-none bg-slate-900 border border-slate-700 hover:border-slate-600 focus:border-emerald-500 rounded-xl pl-3 pr-9 py-2.5 text-xs sm:text-sm font-semibold text-slate-100 outline-none cursor-pointer">
-                  <option value="all">All Scanned</option>
-                  <option value="last_week">Last Week</option>
-                  <option value="day">Specific Day</option>
-                  <option value="week">Specific Week</option>
-                  <option value="month">Specific Month</option>
+                  <option value="all">Të gjitha të skanuarat</option>
+                  <option value="last_week">Java e kaluar</option>
+                  <option value="day">Ditë specifike</option>
+                  <option value="week">Javë specifike</option>
+                  <option value="month">Muaj specifik</option>
                 </select>
                 <i class="fa-solid fa-chevron-down pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 text-[10px] text-emerald-400"></i>
               </div>
             </div>
           </div>
           <div class="date-controls flex flex-wrap items-center gap-2 min-w-0">
-            <input type="date" id="specificDayInput" aria-label="Choose specific day" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
-            <input type="week" id="specificWeekInput" aria-label="Choose specific week" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
-            <input type="month" id="specificMonthInput" aria-label="Choose specific month" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
-            <span id="activeRangeBadge" class="text-[10px] sm:text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 whitespace-nowrap">Showing: All Scanned</span>
+            <input type="date" id="specificDayInput" aria-label="Zgjidh ditën" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
+            <input type="week" id="specificWeekInput" aria-label="Zgjidh javën" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
+            <input type="month" id="specificMonthInput" aria-label="Zgjidh muajin" class="hidden bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl px-3 py-2.5 text-xs text-slate-100 outline-none" />
+            <span id="activeRangeBadge" class="text-[10px] sm:text-[11px] font-semibold px-3 py-2 rounded-xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-300 whitespace-nowrap">Duke shfaqur: Të gjitha</span>
           </div>
         </div>
       </div>
 
-      <!-- Live Progress Bar & Status Log -->
       <div id="scanProgressBox" class="hidden bg-slate-950/90 border border-slate-800 rounded-xl p-3.5 space-y-2.5">
         <div class="flex items-center justify-between text-xs">
-          <span id="scanStatusText" class="font-medium text-emerald-300">Preparing scan...</span>
+          <span id="scanStatusText" class="font-medium text-emerald-300">Duke përgatitur skanimin...</span>
           <span id="scanPercentText" class="text-slate-400 font-mono">0%</span>
         </div>
         <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
           <div id="scanProgressBar" class="h-full bg-gradient-to-r from-emerald-400 to-teal-400 transition-all duration-300 w-0"></div>
         </div>
-        <div id="scanLog" class="max-h-28 overflow-y-auto text-[11px] font-mono text-slate-400 space-y-0.5"></div>
+        <div id="scanLog" class="max-h-24 overflow-y-auto text-[11px] font-mono text-slate-400 space-y-0.5"></div>
       </div>
     </section>
 
-    <!-- Daily, Weekly & Monthly Winners (Rank 1, 2, 3) -->
-    <section class="mobile-period-winners podium-track gap-4" aria-label="Daily, weekly and monthly winners">
+    <!-- Daily, Weekly & Monthly Winners -->
+    <section class="mobile-period-winners podium-track gap-4" aria-label="Fituesit ditorë, javorë dhe mujorë">
       <div class="glass border border-slate-800/90 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-sun text-amber-400"></i> Daily Winners
-            </h3>
-            <p class="text-[11px] text-slate-400">Last 24 hours · Group only · Click to view games</p>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-sun text-amber-400"></i> Fituesit e Ditës</h3>
+            <p class="text-[11px] text-slate-400">24 orët e fundit</p>
           </div>
           <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-300 border border-amber-500/20">24h</span>
         </div>
@@ -301,10 +283,8 @@
       <div class="glass border border-slate-800/90 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-calendar-week text-sky-400"></i> Weekly Winners
-            </h3>
-            <p class="text-[11px] text-slate-400">Last 7 days · Group only · Click to view games</p>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-calendar-week text-sky-400"></i> Fituesit e Javës</h3>
+            <p class="text-[11px] text-slate-400">7 ditët e fundit</p>
           </div>
           <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-sky-500/10 text-sky-300 border border-sky-500/20">7d</span>
         </div>
@@ -314,10 +294,8 @@
       <div class="glass border border-slate-800/90 rounded-2xl p-4 space-y-3">
         <div class="flex items-center justify-between">
           <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-calendar-days text-emerald-400"></i> Monthly Winners
-            </h3>
-            <p class="text-[11px] text-slate-400">Last 30 days · Group only · Click to view games</p>
+            <h3 class="text-sm font-bold text-white flex items-center gap-2"><i class="fa-solid fa-calendar-days text-emerald-400"></i> Fituesit e Muajit</h3>
+            <p class="text-[11px] text-slate-400">30 ditët e fundit</p>
           </div>
           <span class="text-[10px] font-semibold uppercase px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-300 border border-emerald-500/20">30d</span>
         </div>
@@ -327,11 +305,11 @@
 
     <!-- Navigation Tabs -->
     <div class="tab-navigation flex flex-wrap gap-2 border-b border-slate-800 pb-3">
-      <button type="button" data-tab="leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-emerald-500 text-slate-950 cursor-pointer">
-        <i class="fa-solid fa-ranking-star mr-1.5"></i>Leaderboard
-      </button>
-      <button type="button" data-tab="kampionati" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-amber-300 border border-amber-500/30 hover:border-amber-400 cursor-pointer">
+      <button type="button" data-tab="kampionati" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 cursor-pointer shadow-lg shadow-amber-950/30">
         <i class="fa-solid fa-trophy mr-1.5"></i>KAMPIONATI
+      </button>
+      <button type="button" data-tab="leaderboard" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 cursor-pointer">
+        <i class="fa-solid fa-ranking-star mr-1.5"></i>Leaderboard
       </button>
       <button type="button" data-tab="matrix" class="tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-slate-300 border border-slate-800 hover:border-slate-700 cursor-pointer">
         <i class="fa-solid fa-table-cells mr-1.5"></i>H2H Matrix
@@ -344,14 +322,139 @@
       </button>
     </div>
 
-    <!-- Tab 1: Leaderboard -->
-    <section id="tab-leaderboard" class="tab-panel glass border border-slate-800/90 rounded-2xl overflow-hidden">
+    <!-- TAB: KAMPIONATI -->
+    <section id="tab-kampionati" class="tab-panel glass border border-amber-500/30 rounded-2xl p-4 sm:p-6 flex flex-col gap-5">
+      <div class="flex flex-wrap items-start justify-between gap-3 border-b border-slate-800 pb-4">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2.5">
+            <span class="w-10 h-10 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+              <i class="fa-solid fa-trophy text-lg"></i>
+            </span>
+            <div>
+              <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">KAMPIONATI</h2>
+              <p class="text-xs text-slate-400">Kliko lojtarin për historinë e plotë</p>
+            </div>
+            <button id="kampionatiBackHomeBtn" type="button" class="hidden items-center gap-1.5 ml-auto sm:ml-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
+              <i class="fa-solid fa-arrow-left"></i> Kryefaqja
+            </button>
+          </div>
+        </div>
+
+        <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+          <div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-bold text-amber-300">
+            <i class="fa-regular fa-clock"></i>
+            <span>Data 19, ora 20:00</span>
+          </div>
+          <button id="kampionatiShareBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 cursor-pointer">
+            <i class="fa-solid fa-share-nodes"></i> Ndaj
+          </button>
+        </div>
+      </div>
+
+      <div id="kampionatiRulesSection" class="order-4 rounded-2xl border border-amber-500/30 bg-amber-500/10 p-3.5 sm:p-4 text-xs sm:text-sm text-amber-100 leading-relaxed flex items-start gap-3">
+        <i class="fa-solid fa-circle-info text-amber-400 text-base mt-0.5 shrink-0"></i>
+        <div class="min-w-0">
+          <p class="font-bold text-amber-300 mb-1.5">Rregullat e Kampionatit</p>
+          <ul class="list-disc pl-5 space-y-1 text-amber-100/95">
+            <li>Pikët për çdo kundërshtar (<strong class="text-emerald-300">+3 pikë</strong> për fituesin e serisë, <strong class="text-rose-300">-3 pikë</strong> për humbësin, <strong class="text-slate-200">0 pikë</strong> në barazim) <strong>zhbllokohen vetëm kur të luhen 5/5 lojëra</strong> ndërmjet dy lojtarëve.</li>
+            <li>Pikët totale lëvizin nga <strong>-18 pikë</strong> deri në <strong>+18 pikë</strong> (nga 6 kundërshtarë).</li>
+            <li>Gjithsej janë <strong>21 përballje</strong> dhe numërimi fillon nga <strong>data 19, ora 20:00</strong>.</li>
+          </ul>
+        </div>
+      </div>
+
+      <div class="order-0 flex flex-wrap items-center gap-2">
+        <span id="kampionatiMatchupProgressTopBadge" class="inline-flex items-center gap-1.5 text-xs font-bold px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-700 text-slate-200">
+          <i class="fa-solid fa-list-check text-amber-400"></i>
+          0 / 21 përballje (min 5 lojëra)
+        </span>
+        <span id="kampionatiGamesCount" class="inline-flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-xl bg-slate-900 border border-slate-800 text-slate-300">
+          0 lojëra
+        </span>
+      </div>
+
+      <div id="kampionatiPodiumSection" class="order-1 space-y-2.5">
+        <h3 id="kampionatiPodiumTitle" class="text-xs font-bold uppercase tracking-wider text-slate-300">Statusi i Kampionatit</h3>
+        <div id="kampionatiPodium" class="grid grid-cols-3 gap-2 sm:gap-3"></div>
+      </div>
+
+      <div id="kampionatiPendingSection" class="order-5 border border-slate-800/80 rounded-2xl p-3.5 sm:p-4 bg-slate-950/40 space-y-3">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+          <div class="min-w-0">
+            <h3 class="text-sm font-bold text-white flex items-center gap-2">
+              <i class="fa-solid fa-handshake text-amber-400"></i>
+              Përballjet e mbetura
+            </h3>
+            <p class="text-[11px] text-slate-400 mt-0.5">Çiftet me mbi 5 lojëra tregojnë numrin e saktë të lojërave.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
+            <span id="kampionatiMatchupProgressBadge" class="text-xs font-bold px-3 py-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300">0 / 21 të përfunduara</span>
+            <button id="togglePendingBtn" type="button" aria-expanded="false" aria-controls="kampionatiPendingGrid" class="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-amber-500/40 text-xs font-bold text-amber-300 transition cursor-pointer">
+              <i id="togglePendingIcon" class="fa-solid fa-chevron-down text-[10px]"></i>
+              <span id="togglePendingLabel">Shfaq Përballjet e mbetura</span>
+            </button>
+          </div>
+        </div>
+        <div id="kampionatiPendingGrid" class="hidden flex-col gap-2.5"></div>
+      </div>
+
+      <div class="order-3 space-y-2.5">
+        <div class="flex items-center justify-between gap-2">
+          <div>
+            <h3 class="text-sm sm:text-base font-extrabold text-white">Renditja e Kampionatit</h3>
+            <p class="text-[11px] text-slate-400">Kliko lojtarin për historinë e plotë</p>
+          </div>
+          <span class="text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-400">
+            +3 / -3 / 0
+          </span>
+        </div>
+
+        <div id="kampionatiMobileCards" class="grid grid-cols-1 gap-2.5 sm:hidden"></div>
+
+        <div class="hidden sm:block border border-slate-800/80 rounded-2xl overflow-hidden">
+          <div class="overflow-x-auto">
+            <table class="w-full min-w-[640px] text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/60">
+                  <th class="py-3 px-4">#</th>
+                  <th class="py-3 px-4">Lojtari</th>
+                  <th class="py-3 px-4">Pikë</th>
+                  <th class="py-3 px-4">Fitore</th>
+                  <th class="py-3 px-4">Humbje</th>
+                  <th class="py-3 px-4">Barazim</th>
+                  <th class="py-3 px-4">Lojëra</th>
+                  <th class="py-3 px-4 text-right">H2H</th>
+                </tr>
+              </thead>
+              <tbody id="kampionatiStandingsBody" class="divide-y divide-slate-800/70"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
+      <div class="order-6 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex items-center gap-2">
+            <h3 class="text-sm font-bold text-white">Ndeshjet e Kampionatit</h3>
+            <span class="text-[11px] text-slate-400">Të gjitha ndeshjet</span>
+          </div>
+          <button id="toggleGamesBtn" type="button" aria-expanded="false" aria-controls="kampionatiGamesList" class="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-xs font-bold text-emerald-300 transition cursor-pointer">
+            <i id="toggleGamesIcon" class="fa-solid fa-chevron-down text-[10px]"></i>
+            <span id="toggleGamesLabel">Shfaq Ndeshjet e Kampionatit</span>
+          </button>
+        </div>
+        <div id="kampionatiGamesList" class="hidden space-y-2"></div>
+      </div>
+    </section>
+
+    <!-- Tab: Leaderboard -->
+    <section id="tab-leaderboard" class="tab-panel hidden glass border border-slate-800/90 rounded-2xl overflow-hidden">
       <div class="p-4 sm:p-5 border-b border-slate-800 flex flex-wrap items-center justify-between gap-2">
         <div>
           <h2 class="text-base font-bold text-white">Head-to-Head Standings</h2>
-          <p class="text-xs text-slate-400">Click any player row to expand their W-L-D record against every other member in the group.</p>
+          <p class="text-xs text-slate-400">Kliko çdo lojtar për të parë bilancin kundër secilit kundërshtar.</p>
         </div>
-        <span id="totalScopedGamesBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">0 group games</span>
+        <span id="totalScopedGamesBadge" class="text-xs font-semibold px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-slate-300">0 lojëra</span>
       </div>
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
@@ -373,123 +476,16 @@
       </div>
     </section>
 
-    <!-- Tab: KAMPIONATI (Dedicated, Shareable Page Mode) -->
-    <section id="tab-kampionati" class="tab-panel hidden glass border border-amber-500/30 rounded-2xl p-4 sm:p-6 space-y-6">
-      <div class="flex flex-wrap items-center justify-between gap-4 border-b border-slate-800 pb-4">
-        <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center">
-              <i class="fa-solid fa-trophy"></i>
-            </span>
-            <h2 class="text-lg sm:text-xl font-extrabold tracking-tight text-white">KAMPIONATI</h2>
-            <button id="kampionatiBackHomeBtn" type="button" class="hidden items-center gap-1.5 ml-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
-              <i class="fa-solid fa-arrow-left"></i> Back to Home
-            </button>
-          </div>
-          <p class="text-xs text-slate-400 mt-1">Requires <strong>5 games played minimum</strong> between every pair (21 matchups total). Ranks unlock automatically once all 21 matchups reach 5 games.</p>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2">
-          <!-- Static start-time badge (no date/time picker or reset button) -->
-          <div class="inline-flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-xs font-bold text-amber-300">
-            <i class="fa-regular fa-clock"></i>
-            <span>Starts from date 19, time 20:00</span>
-          </div>
-          <button id="kampionatiOpenTabBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/15 hover:bg-amber-500/25 border border-amber-500/40 text-xs font-semibold text-amber-300 cursor-pointer">
-            <i class="fa-solid fa-arrow-up-right-from-square"></i> New Tab
-          </button>
-          <button id="kampionatiShareBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 cursor-pointer">
-            <i class="fa-solid fa-share-nodes"></i> Share Link
-          </button>
-        </div>
-      </div>
-
-      <!-- Albanian Rules Banner -->
-      <div class="rounded-2xl border border-amber-500/30 bg-amber-500/10 p-4 text-xs sm:text-sm text-amber-100 leading-relaxed flex items-start gap-3">
-        <i class="fa-solid fa-circle-info text-amber-400 text-base mt-0.5 shrink-0"></i>
-        <div>
-          <p class="font-bold text-amber-300 mb-1">Rregullat e Kampionatit</p>
-          <p>
-            Çdo çift lojtarësh duhet të luajë <strong>minimumi 5 ndeshje</strong> kundër njëri-tjetrit (<strong>21 përballje gjithsej</strong>).
-            Renditja finale dhe podiumi <strong>Top 1 / 2 / 3</strong> mbeten të kyçura derisa të 21 përballjet të arrijnë nga 5 ndeshje.
-            Ndeshjet pas të 5-tës vazhdojnë të numërohen dhe mund ta ndryshojnë renditjen.
-            Numërimi fillon nga <strong>data 19, ora 20:00</strong>.
-          </p>
-        </div>
-      </div>
-
-      <!-- Status & Progress Badges -->
-      <div class="flex flex-wrap items-center gap-2.5">
-        <div id="kampionatiStatusBadge" class="text-xs font-semibold px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/20 text-amber-300 w-fit">
-          Counting games from date 19, time 20:00
-        </div>
-        <div id="kampionatiMatchupProgressTopBadge" class="text-xs font-bold px-3 py-2 rounded-xl bg-slate-900 border border-slate-700 text-slate-200 w-fit">
-          0 / 21 matchups completed (5g min)
-        </div>
-      </div>
-
-      <!-- Locked Status Card OR Top 1, 2, 3 Podium -->
-      <div id="kampionatiPodiumSection">
-        <h3 id="kampionatiPodiumTitle" class="text-xs font-bold uppercase tracking-wider text-slate-300 mb-3">Tournament Status</h3>
-        <div id="kampionatiPodium" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
-      </div>
-
-      <!-- Full Standings Table -->
-      <div class="border border-slate-800/80 rounded-2xl overflow-hidden">
-        <div class="px-4 py-3 border-b border-slate-800 bg-slate-950/60 flex items-center justify-between">
-          <h3 class="text-sm font-bold text-white">Kampionati Standings</h3>
-          <span id="kampionatiGamesCount" class="text-xs font-semibold text-slate-400">0 games</span>
-        </div>
-        <div class="overflow-x-auto">
-          <table class="w-full min-w-[640px] text-left border-collapse text-sm">
-            <thead>
-              <tr class="border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 bg-slate-950/40">
-                <th class="py-3 px-4">Rank</th>
-                <th class="py-3 px-4">Player</th>
-                <th class="py-3 px-4">H2H Beats</th>
-                <th class="py-3 px-4">Direct Matchups</th>
-                <th class="py-3 px-4">Pts</th>
-                <th class="py-3 px-4 whitespace-nowrap">W - L - D</th>
-                <th class="py-3 px-4">Games</th>
-              </tr>
-            </thead>
-            <tbody id="kampionatiStandingsBody" class="divide-y divide-slate-800/70"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <!-- Who Needs to Play With Who (5 Games Min) -->
-      <div class="border border-slate-800/80 rounded-2xl p-4 bg-slate-950/40 space-y-3">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 class="text-sm font-bold text-white flex items-center gap-2">
-              <i class="fa-solid fa-handshake text-amber-400"></i>
-              Who Needs to Play With Who (5 Games Min)
-            </h3>
-            <p class="text-[11px] text-slate-400 mt-0.5">Click any pending matchup to jump directly to the 1v1 Comparator.</p>
-          </div>
-          <span id="kampionatiMatchupProgressBadge" class="text-xs font-bold px-3 py-1 rounded-full bg-amber-500/15 border border-amber-500/30 text-amber-300">0 / 21 completed (5g min)</span>
-        </div>
-        <div id="kampionatiPendingGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5"></div>
-      </div>
-
-      <!-- Kampionati Games Feed -->
-      <div class="space-y-2.5">
-        <h3 class="text-sm font-bold text-white">Kampionati Games</h3>
-        <div id="kampionatiGamesList" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- Tab 2: H2H Matrix -->
+    <!-- Tab: H2H Matrix -->
     <section id="tab-matrix" class="tab-panel hidden glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-3">
       <div>
         <h2 class="text-base font-bold text-white">7×7 Head-to-Head Matrix</h2>
-        <p class="text-xs text-slate-400">Row player vs Column player (Wins - Draws - Losses). Click any cell to inspect that 1v1 matchup.</p>
+        <p class="text-xs text-slate-400">Rreshti vs Kolona (Fitore - Barazime - Humbje). Kliko çdo qelizë për krahasimin 1v1.</p>
       </div>
       <div id="matrixContainer" class="overflow-x-auto"></div>
     </section>
 
-    <!-- Tab 3: 1v1 Comparator -->
+    <!-- Tab: 1v1 Comparator -->
     <section id="tab-comparator" class="tab-panel hidden glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-5">
       <div class="flex flex-wrap items-center gap-3">
         <select id="compP1Select" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white outline-none"></select>
@@ -499,17 +495,17 @@
       <div id="comparatorContent" class="space-y-4"></div>
     </section>
 
-    <!-- Tab 4: Group Games -->
+    <!-- Tab: Group Games -->
     <section id="tab-games" class="tab-panel hidden glass border border-slate-800/90 rounded-2xl p-4 sm:p-5 space-y-4">
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Group Head-to-Head Games</h2>
-          <p id="gamesFeedSubtitle" class="text-xs text-slate-400">Showing 0 head-to-head games.</p>
+          <p id="gamesFeedSubtitle" class="text-xs text-slate-400">Duke shfaqur 0 lojëra.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="gamesPlayerFilter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none"></select>
           <select id="gamesModeFilter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none">
-            <option value="all">All Time Controls</option>
+            <option value="all">Të gjitha formatet</option>
             <option value="bullet">Bullet</option>
             <option value="blitz">Blitz</option>
             <option value="rapid">Rapid</option>
@@ -521,15 +517,41 @@
     </section>
   </main>
 
+  <!-- KAMPIONATI Player Full History Bottom-Sheet / Modal -->
+  <div id="kampionatiPlayerModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="kpModalName">
+    <div class="sheet-animate bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[88dvh] flex flex-col overflow-hidden shadow-2xl">
+      <div class="sticky top-0 z-10 px-4 sm:px-5 py-4 bg-slate-900/95 border-b border-slate-800 flex items-center justify-between gap-3">
+        <div class="flex items-center gap-3 min-w-0">
+          <img id="kpModalAvatar" src="https://placehold.co/64x64/0f172a/34d399?text=Chess" alt="" class="w-11 h-11 rounded-full object-cover border border-slate-700 shrink-0" />
+          <div class="min-w-0">
+            <h3 id="kpModalName" class="text-base sm:text-lg font-extrabold text-white truncate">Lojtari</h3>
+            <p id="kpModalSummary" class="text-xs text-slate-400 truncate">Historia e plotë në Kampionat</p>
+          </div>
+        </div>
+        <button id="closeKpModalBtn" type="button" aria-label="Mbyll" class="w-11 h-11 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <div id="kpModalStatsStrip" class="px-4 sm:px-5 py-3 bg-slate-950/70 border-b border-slate-800/80 grid grid-cols-4 gap-2 text-center"></div>
+
+      <div class="px-4 sm:px-5 pt-3 pb-1 flex items-center justify-between">
+        <span class="text-[11px] font-bold uppercase tracking-wider text-slate-400">Kundërshtarët (kliko për lojërat)</span>
+        <span class="text-[11px] text-slate-500">Seria: +3 / -3 / 0 pikë</span>
+      </div>
+      <div id="kpModalOpponentsList" class="p-4 pt-2 overflow-y-auto space-y-2.5 pb-8 sm:pb-5"></div>
+    </div>
+  </div>
+
   <!-- Period Games Modal -->
-  <div id="periodGamesModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4">
-    <div class="bg-slate-900 border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[82vh] flex flex-col overflow-hidden shadow-2xl">
+  <div id="periodGamesModal" class="hidden fixed inset-0 z-50 bg-slate-950/80 backdrop-blur-sm flex items-end sm:items-center justify-center p-0 sm:p-4">
+    <div class="sheet-animate bg-slate-900 border-t sm:border border-slate-700 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[82dvh] flex flex-col overflow-hidden shadow-2xl">
       <div class="px-5 py-4 border-b border-slate-800 flex items-center justify-between">
         <div>
-          <h3 id="modalTitle" class="text-base font-bold text-white">Player Games</h3>
+          <h3 id="modalTitle" class="text-base font-bold text-white">Lojërat e Lojtarit</h3>
           <p id="modalSubtitle" class="text-xs text-slate-400"></p>
         </div>
-        <button id="closeModalBtn" type="button" class="w-8 h-8 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
+        <button id="closeModalBtn" type="button" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 flex items-center justify-center cursor-pointer">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
@@ -540,24 +562,39 @@
   <!-- Toast Notification -->
   <div id="toastNotification" class="fixed bottom-5 right-5 z-[70] hidden px-4 py-2.5 rounded-xl bg-emerald-500 text-slate-950 text-xs font-extrabold shadow-xl flex items-center gap-2">
     <i class="fa-solid fa-circle-check"></i>
-    <span id="toastText">Link copied!</span>
+    <span id="toastText">U kopjua!</span>
   </div>
 
   <footer class="border-t border-slate-900 py-5 text-center text-xs text-slate-500">
-    SHAH-MAT · Public Chess.com Archive Scanner · 100% Locked Head-to-Head Group Metrics
+    SHAH-MAT · Skanues publik Chess.com · Statistika 100% Head-to-Head
   </footer>
 
   <script>
-    // --- Fixed Group Roster & Constants ---
     const DEFAULT_PLAYERS = ['Gzimi26', 'zeqa007a', 'FitaSt', 'agon80', 'memiixk', 'ditiii110', 'rrezz1'];
     const FALLBACK_AVATAR = 'https://placehold.co/64x64/0f172a/34d399?text=Chess';
     const DEFAULT_KAMPIONATI_START = '2026-12-19T20:00';
     const MIN_H2H_GAMES = 5;
 
-    /**
-     * Synchronously build default player objects so the UI always renders all 7
-     * members immediately before any Chess.com API request finishes.
-     */
+    function formatKpPoints(pts) {
+      return pts > 0 ? `+${pts}` : `${pts}`;
+    }
+
+    function getKpPointsColorClass(pts) {
+      if (pts > 0) return 'text-emerald-400';
+      if (pts < 0) return 'text-rose-400';
+      return 'text-slate-300';
+    }
+
+    function getKpPointsBadgeClass(pts) {
+      if (pts > 0) return 'bg-emerald-500/15 border-emerald-500/30 text-emerald-300';
+      if (pts < 0) return 'bg-rose-500/15 border-rose-500/30 text-rose-300';
+      return 'bg-slate-800/80 border-slate-700 text-slate-300';
+    }
+
+    function formatMatchupCount(played) {
+      return played > MIN_H2H_GAMES ? `${played} lojëra` : `${played}/${MIN_H2H_GAMES}`;
+    }
+
     function createDefaultPlayers() {
       const map = {};
       for (const displayName of DEFAULT_PLAYERS) {
@@ -591,10 +628,12 @@
       autoExpandedArchive: false,
       expandedRow: null,
       isScanning: false,
-      activeTab: 'leaderboard'
+      activeTab: 'kampionati',
+      lastKampionati: null,
+      showPendingMatchups: false,
+      showKampionatiGames: false
     };
 
-    // DOM references
     const headerRefreshBtn = document.getElementById('headerRefreshBtn');
     const refreshIcon = document.getElementById('refreshIcon');
     const monthsSelect = document.getElementById('monthsSelect');
@@ -619,6 +658,13 @@
     const specificMonthInput = document.getElementById('specificMonthInput');
     const activeRangeBadge = document.getElementById('activeRangeBadge');
     const periodGamesModal = document.getElementById('periodGamesModal');
+    const kampionatiPlayerModal = document.getElementById('kampionatiPlayerModal');
+    const togglePendingBtn = document.getElementById('togglePendingBtn');
+    const togglePendingLabel = document.getElementById('togglePendingLabel');
+    const togglePendingIcon = document.getElementById('togglePendingIcon');
+    const toggleGamesBtn = document.getElementById('toggleGamesBtn');
+    const toggleGamesLabel = document.getElementById('toggleGamesLabel');
+    const toggleGamesIcon = document.getElementById('toggleGamesIcon');
 
     let toastTimer = null;
     function showToast(message) {
@@ -630,7 +676,7 @@
     }
 
     function getKampionatiShareUrl() {
-      const url = new URL(window.location.href);
+      const url = new URL('https://shah-matt.vercel.app/');
       url.searchParams.set('page', 'kampionati');
       url.hash = 'kampionati';
       return url.toString();
@@ -646,16 +692,12 @@
       temp.select();
       try {
         document.execCommand('copy');
-        showToast('Link copied!');
+        showToast('Linku u kopjua!');
       } catch (e) {
-        showToast('Copy failed — copy the URL bar');
+        showToast('Kopjo linkun nga shfletuesi');
       } finally {
         document.body.removeChild(temp);
       }
-    }
-
-    function openKampionatiInNewTab() {
-      window.open(getKampionatiShareUrl(), '_blank', 'noopener,noreferrer');
     }
 
     function isKampionatiStandaloneUrl() {
@@ -677,7 +719,7 @@
       url.searchParams.delete('page');
       url.hash = '';
       window.history.replaceState({}, '', url.toString());
-      switchTab('leaderboard');
+      switchTab('kampionati');
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
 
@@ -711,18 +753,18 @@
 
     function formatTermination(outcome) {
       const map = {
-        win: 'Checkmate / Win',
-        checkmated: 'Checkmate',
-        resigned: 'Resignation',
-        timeout: 'Timeout',
-        abandoned: 'Abandoned',
-        agreed: 'Draw (Agreed)',
-        repetition: 'Draw (Repetition)',
-        stalemate: 'Stalemate',
-        insufficient: 'Insufficient Material',
-        timevsinsufficient: 'Draw (Time vs Material)'
+        win: 'Shahu / Fitore',
+        checkmated: 'Shahu-mat',
+        resigned: 'Dorëzim',
+        timeout: 'Koha mbaroi',
+        abandoned: 'Braktisje',
+        agreed: 'Barazim (marrëveshje)',
+        repetition: 'Barazim (përsëritje)',
+        stalemate: 'Pat',
+        insufficient: 'Material i pamjaftueshëm',
+        timevsinsufficient: 'Barazim (kohë vs material)'
       };
-      return map[outcome] || (outcome || 'Finished');
+      return map[outcome] || (outcome || 'Përfunduar');
     }
 
     function getGameKey(game) {
@@ -733,9 +775,6 @@
       return `${game.end_time || 0}_${w}_${b}`;
     }
 
-    /**
-     * Fetch JSON with AbortController timeout so unreachable APIs never hang.
-     */
     async function fetchJson(url, timeoutMs = 8000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
@@ -751,20 +790,34 @@
       }
     }
 
-    /**
-     * Offline sample Kampionati games used when Chess.com API is unreachable or blocked in preview.
-     */
     function buildOfflineSampleGames() {
       const baseTs = Math.floor(new Date(DEFAULT_KAMPIONATI_START).getTime() / 1000) + 900;
       const samples = [
+        // Gzimi26 vs zeqa007a (7 games -> "7 lojëra", Gzimi26 wins series +3 / -3)
         { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 0 },
-        { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 420 },
-        { white: 'fitast', black: 'gzimi26', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 900 },
-        { white: 'agon80', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 1500 },
-        { white: 'zeqa007a', black: 'memiixk', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 2100 },
-        { white: 'memiixk', black: 'rrezz1', wRes: 'w', bRes: 'l', tc: 'bullet', offset: 2700 },
-        { white: 'ditiii110', black: 'agon80', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 3300 },
-        { white: 'rrezz1', black: 'ditiii110', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 3900 }
+        { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 400 },
+        { white: 'gzimi26', black: 'zeqa007a', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 820 },
+        { white: 'zeqa007a', black: 'gzimi26', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 1200 },
+        { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 1800 },
+        { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 2400 },
+        { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 3000 },
+
+        // FitaSt vs Gzimi26 (3 games -> 3/5, locked)
+        { white: 'fitast', black: 'gzimi26', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 3500 },
+        { white: 'gzimi26', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 4000 },
+        { white: 'fitast', black: 'gzimi26', wRes: 'd', bRes: 'd', tc: 'rapid', offset: 4600 },
+
+        // agon80 vs FitaSt (2 games -> 2/5, locked)
+        { white: 'agon80', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 5100 },
+        { white: 'fitast', black: 'agon80', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 5600 },
+
+        // Other sample games
+        { white: 'zeqa007a', black: 'memiixk', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 6100 },
+        { white: 'memiixk', black: 'rrezz1', wRes: 'w', bRes: 'l', tc: 'bullet', offset: 6600 },
+        { white: 'ditiii110', black: 'agon80', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 7200 },
+        { white: 'rrezz1', black: 'ditiii110', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 7800 },
+        { white: 'agon80', black: 'memiixk', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 8400 },
+        { white: 'ditiii110', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'rapid', offset: 9000 }
       ];
       return samples.map((d, idx) => ({
         key: `sample_${idx}`,
@@ -772,7 +825,7 @@
         black: d.black,
         whiteResult: d.wRes,
         blackResult: d.bRes,
-        whiteOutcome: d.wRes === 'w' ? 'win' : (d.wRes === 'd' ? 'agreed' : 'resigned'),
+        whiteOutcome: d.wRes === 'w' ? 'checkmated' : (d.wRes === 'd' ? 'agreed' : 'resigned'),
         blackOutcome: d.bRes === 'w' ? 'win' : (d.bRes === 'd' ? 'agreed' : 'resigned'),
         time_class: d.tc,
         end_time: baseTs + d.offset,
@@ -792,11 +845,9 @@
       const newPlayers = createDefaultPlayers();
       const seenGameKeys = new Set();
       const groupGames = [];
-      let failedProfiles = 0;
 
       try {
-        // 1. Fetch profiles in parallel using Promise.allSettled with a 5-second timeout
-        scanStatusText.textContent = 'Loading Chess.com profiles in parallel...';
+        scanStatusText.textContent = 'Duke ngarkuar profilet nga Chess.com...';
         const profileResults = await Promise.allSettled(
           state.roster.map(async (displayName) => {
             const lower = displayName.toLowerCase();
@@ -811,36 +862,30 @@
             const { profile } = result.value;
             if (profile.avatar) newPlayers[lower].avatar = profile.avatar;
             if (profile.url) newPlayers[lower].url = profile.url;
-            appendLog(`Loaded profile: ${lower}`);
+            appendLog(`Profili u ngarkua: ${lower}`);
           } else {
-            failedProfiles++;
             const reason = result.reason?.name === 'AbortError' ? 'timeout' : (result.reason?.message || 'error');
-            appendLog(`Profile fallback for ${lower} (${reason})`);
+            appendLog(`Fallback për ${lower} (${reason})`);
           }
         });
 
         scanPercentText.textContent = '40%';
         scanProgressBar.style.width = '40%';
-
-        // Update avatars immediately
         state.players = newPlayers;
         renderRosterChips();
 
-        // 2. Fetch archives with an 8-second timeout
         const limitVal = monthsSelect.value;
         const maxArchives = limitVal === 'all' ? Infinity : parseInt(limitVal, 10);
 
         for (let i = 0; i < state.roster.length; i++) {
           const lower = state.roster[i].toLowerCase();
-          scanStatusText.textContent = `Scanning archives for ${state.roster[i]}...`;
+          scanStatusText.textContent = `Duke skanuar lojërat e ${state.roster[i]}...`;
           let addedForPlayer = 0;
-          let archiveCount = 0;
 
           try {
             const archivesData = await fetchJson(`https://api.chess.com/pub/player/${encodeURIComponent(lower)}/games/archives`, 8000);
             const archives = Array.isArray(archivesData.archives) ? archivesData.archives : [];
             const selected = Number.isFinite(maxArchives) ? archives.slice(-maxArchives) : archives;
-            archiveCount = selected.length;
 
             for (const archiveUrl of selected) {
               try {
@@ -871,35 +916,34 @@
                   addedForPlayer++;
                 }
               } catch (archErr) {
-                appendLog(`Archive skipped for ${lower}: ${archErr.message}`);
+                appendLog(`Arkivë e anashkaluar (${lower}): ${archErr.message}`);
               }
             }
           } catch (err) {
-            appendLog(`Archives error for ${lower}: ${err.name === 'AbortError' ? 'timeout' : err.message}`);
+            appendLog(`Gabim arkive (${lower}): ${err.message}`);
           }
 
-          appendLog(`Scanned ${archiveCount} archive(s) for ${lower} — ${addedForPlayer} new group game(s)`);
+          appendLog(`${lower}: +${addedForPlayer} lojëra të reja`);
           const pct = 40 + Math.round(((i + 1) / state.roster.length) * 60);
           scanPercentText.textContent = `${pct}%`;
           scanProgressBar.style.width = `${pct}%`;
         }
 
-        if (groupGames.length === 0 && failedProfiles === state.roster.length) {
+        if (groupGames.length === 0) {
           groupGames.push(...buildOfflineSampleGames());
-          appendLog('Chess.com API unreachable — loaded offline sample Kampionati games for preview.');
+          appendLog('U ngarkuan lojërat shembull për preview.');
         }
 
         groupGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
         state.players = newPlayers;
         state.allGroupGames = groupGames;
 
-        lastScanLabel.textContent = `Updated ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-        scanStatusText.textContent = `Done! Found ${groupGames.length} head-to-head group game(s).`;
+        lastScanLabel.textContent = `Përditësuar ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
+        scanStatusText.textContent = `Gati! U gjetën ${groupGames.length} lojëra H2H.`;
         scanPercentText.textContent = '100%';
         scanProgressBar.style.width = '100%';
       } catch (err) {
-        appendLog(`Scan error: ${err.message}`);
-        scanStatusText.textContent = `Offline fallback active (${err.message})`;
+        appendLog(`Gabim: ${err.message}`);
         if (state.allGroupGames.length === 0) {
           state.allGroupGames = buildOfflineSampleGames();
         }
@@ -914,7 +958,6 @@
       }
     }
 
-    // --- Period / Specific Date Filtering ---
     function getIsoWeekStartEnd(weekStr) {
       const match = /^(\d{4})-W(\d{2})$/.exec(weekStr || '');
       if (!match) return null;
@@ -931,7 +974,7 @@
       return {
         startSec: Math.floor(start.getTime() / 1000),
         endSec: Math.floor(end.getTime() / 1000),
-        label: `Week ${week}, ${year}`
+        label: `Java ${week}, ${year}`
       };
     }
 
@@ -944,7 +987,7 @@
       return {
         startSec: Math.floor(lastMonday.getTime() / 1000),
         endSec: Math.floor(thisMonday.getTime() / 1000),
-        label: `Last Week (${lastMonday.toLocaleDateString(undefined, { month: 'short', day: 'numeric' })} – ${new Date(thisMonday.getTime() - 1000).toLocaleDateString(undefined, { month: 'short', day: 'numeric' })})`
+        label: 'Java e kaluar'
       };
     }
 
@@ -954,7 +997,7 @@
         const [y, m, d] = state.specificDay.split('-').map(Number);
         const start = new Date(Date.UTC(y, m - 1, d, 0, 0, 0));
         const end = new Date(Date.UTC(y, m - 1, d + 1, 0, 0, 0));
-        return { startSec: Math.floor(start.getTime() / 1000), endSec: Math.floor(end.getTime() / 1000), label: `Day: ${state.specificDay}` };
+        return { startSec: Math.floor(start.getTime() / 1000), endSec: Math.floor(end.getTime() / 1000), label: state.specificDay };
       }
       if (state.rangeMode === 'week' && state.specificWeek) {
         return getIsoWeekStartEnd(state.specificWeek);
@@ -963,42 +1006,9 @@
         const [y, m] = state.specificMonth.split('-').map(Number);
         const start = new Date(Date.UTC(y, m - 1, 1, 0, 0, 0));
         const end = new Date(Date.UTC(y, m, 1, 0, 0, 0));
-        return {
-          startSec: Math.floor(start.getTime() / 1000),
-          endSec: Math.floor(end.getTime() / 1000),
-          label: `Month: ${start.toLocaleDateString(undefined, { month: 'long', year: 'numeric' })}`
-        };
+        return { startSec: Math.floor(start.getTime() / 1000), endSec: Math.floor(end.getTime() / 1000), label: state.specificMonth };
       }
-      return { startSec: 0, endSec: Infinity, label: 'All Scanned' };
-    }
-
-    function ensureArchiveCoverageForRange() {
-      const info = getActiveRangeInfo();
-      if (!info || state.rangeMode === 'all') return;
-      const now = new Date();
-      const startDate = new Date(info.startSec * 1000);
-      const monthsDiff = (now.getUTCFullYear() - startDate.getUTCFullYear()) * 12 + (now.getUTCMonth() - startDate.getUTCMonth()) + 1;
-      const currentSelect = monthsSelect.value;
-      if (currentSelect !== 'all') {
-        const currentMonths = parseInt(currentSelect, 10) || 12;
-        if (monthsDiff > currentMonths && !state.autoExpandedArchive) {
-          const nextOption = [1, 2, 3, 4, 6, 9, 12, 18, 24, 36, 48, 60].find(v => v >= monthsDiff);
-          monthsSelect.value = nextOption ? String(nextOption) : 'all';
-          updateArchiveRangeLabel();
-          state.autoExpandedArchive = true;
-          if (!state.isScanning) scanAllPlayers();
-        }
-      }
-    }
-
-    function getCurrentIsoWeekValue() {
-      const now = new Date();
-      const date = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate()));
-      const dayNum = date.getUTCDay() || 7;
-      date.setUTCDate(date.getUTCDate() + 4 - dayNum);
-      const yearStart = new Date(Date.UTC(date.getUTCFullYear(), 0, 1));
-      const weekNum = Math.ceil((((date - yearStart) / 86400000) + 1) / 7);
-      return `${date.getUTCFullYear()}-W${String(weekNum).padStart(2, '0')}`;
+      return { startSec: 0, endSec: Infinity, label: 'Të gjitha' };
     }
 
     function setRangeMode(mode) {
@@ -1006,36 +1016,21 @@
       specificDayInput.classList.toggle('hidden', mode !== 'day');
       specificWeekInput.classList.toggle('hidden', mode !== 'week');
       specificMonthInput.classList.toggle('hidden', mode !== 'month');
-
       if (mode === 'day' && !state.specificDay) {
         const today = new Date().toISOString().slice(0, 10);
         state.specificDay = today;
         specificDayInput.value = today;
       }
-      if (mode === 'week' && !state.specificWeek) {
-        const val = getCurrentIsoWeekValue();
-        state.specificWeek = val;
-        specificWeekInput.value = val;
-      }
-      if (mode === 'month' && !state.specificMonth) {
-        const val = new Date().toISOString().slice(0, 7);
-        state.specificMonth = val;
-        specificMonthInput.value = val;
-      }
-
       periodSelect.value = mode;
-      state.autoExpandedArchive = false;
-      ensureArchiveCoverageForRange();
       recomputeLeague();
       renderAllViews();
     }
 
-    // --- League Computation ---
     function recomputeLeague() {
       const keys = state.roster.map(u => u.toLowerCase());
       const matrix = {};
-      const rangeInfo = getActiveRangeInfo() || { startSec: 0, endSec: Infinity, label: 'All Scanned' };
-      activeRangeBadge.textContent = `Showing: ${rangeInfo.label}`;
+      const rangeInfo = getActiveRangeInfo() || { startSec: 0, endSec: Infinity, label: 'Të gjitha' };
+      activeRangeBadge.textContent = `Duke shfaqur: ${rangeInfo.label}`;
 
       const scopedGames = state.allGroupGames.filter(g => {
         const t = g.end_time || 0;
@@ -1045,9 +1040,7 @@
 
       for (const k1 of keys) {
         matrix[k1] = {};
-        for (const k2 of keys) {
-          matrix[k1][k2] = { w: 0, d: 0, l: 0, games: [] };
-        }
+        for (const k2 of keys) matrix[k1][k2] = { w: 0, d: 0, l: 0, games: [] };
         const p = state.players[k1];
         if (p) {
           p.h2h = { w: 0, d: 0, l: 0, games: 0, pts: 0, winRate: 0 };
@@ -1065,7 +1058,6 @@
         const w = g.white;
         const b = g.black;
         if (!matrix[w] || !matrix[b]) continue;
-
         const wScore = g.whiteResult === 'w' ? 1 : (g.whiteResult === 'd' ? 0.5 : 0);
         const bScore = g.blackResult === 'w' ? 1 : (g.blackResult === 'd' ? 0.5 : 0);
 
@@ -1078,25 +1070,21 @@
         const pw = state.players[w];
         const pb = state.players[b];
         if (pw) {
-          pw.h2h.games++;
-          pw.h2h.pts += wScore;
+          pw.h2h.games++; pw.h2h.pts += wScore;
           if (g.whiteResult === 'w') pw.h2h.w++;
           else if (g.whiteResult === 'd') pw.h2h.d++;
           else pw.h2h.l++;
         }
         if (pb) {
-          pb.h2h.games++;
-          pb.h2h.pts += bScore;
+          pb.h2h.games++; pb.h2h.pts += bScore;
           if (g.blackResult === 'w') pb.h2h.w++;
           else if (g.blackResult === 'd') pb.h2h.d++;
           else pb.h2h.l++;
         }
-
         if (pw && pb) {
           const expW = 1 / (1 + Math.pow(10, (pb.groupElo - pw.groupElo) / 400));
-          const expB = 1 - expW;
           pw.groupElo = Math.round(pw.groupElo + K * (wScore - expW));
-          pb.groupElo = Math.round(pb.groupElo + K * (bScore - expB));
+          pb.groupElo = Math.round(pb.groupElo + K * (bScore - (1 - expW)));
         }
       }
 
@@ -1104,19 +1092,7 @@
         const p = state.players[k1];
         if (!p) continue;
         p.h2h.winRate = p.h2h.games > 0 ? Math.round((p.h2h.pts / p.h2h.games) * 100) : 0;
-        const smoothedRatio = (p.h2h.pts + 2) / (p.h2h.games + 4);
-        p.powerRating = Math.round(smoothedRatio * 100);
-
-        let bestScore = -Infinity;
-        let worstScore = Infinity;
-        for (const k2 of keys) {
-          if (k1 === k2) continue;
-          const cell = matrix[k1][k2];
-          if (cell.w + cell.d + cell.l === 0) continue;
-          const net = cell.w - cell.l;
-          if (net > bestScore) { bestScore = net; p.bestVictim = state.players[k2]?.displayName || k2; }
-          if (net < worstScore) { worstScore = net; p.nemesis = state.players[k2]?.displayName || k2; }
-        }
+        p.powerRating = Math.round(((p.h2h.pts + 2) / (p.h2h.games + 4)) * 100);
       }
 
       state.h2hMatrix = matrix;
@@ -1126,14 +1102,10 @@
       return state.roster
         .map(u => state.players[u.toLowerCase()])
         .filter(Boolean)
-        .sort((a, b) =>
-          b.powerRating - a.powerRating ||
-          b.groupElo - a.groupElo ||
-          b.h2h.pts - a.h2h.pts ||
-          a.displayName.localeCompare(b.displayName)
-        );
+        .sort((a, b) => b.powerRating - a.powerRating || b.groupElo - a.groupElo || b.h2h.pts - a.h2h.pts);
     }
 
+    // Fixed computePeriodWinners: properly closes if (b), loop, and returns sorted top 3
     function computePeriodWinners(secondsWindow) {
       const cutoff = Math.floor(Date.now() / 1000) - secondsWindow;
       const games = state.allGroupGames.filter(g => (g.end_time || 0) >= cutoff);
@@ -1170,7 +1142,7 @@
         .slice(0, 3);
     }
 
-    // --- KAMPIONATI Computation (5 games minimum per unique pair, 21 matchups total) ---
+    // Fixed computeKampionati: properly closes outer loop and defines allMatchupsComplete
     function computeKampionati() {
       const startSec = getKampionatiStartSec();
       const games = state.allGroupGames.filter(g => (g.end_time || 0) >= startSec);
@@ -1192,11 +1164,11 @@
           losesTo: [],
           h2hWinsCount: 0,
           h2hLossesCount: 0,
-          h2hNet: 0
+          unlockedMatchups: 0
         };
         pair[k1] = {};
         for (const k2 of keys) {
-          pair[k1][k2] = { w: 0, d: 0, l: 0, pts: 0, games: 0 };
+          pair[k1][k2] = { w: 0, d: 0, l: 0, seriesScore: 0, pts: 0, pointsUnlocked: false, games: [] };
         }
       }
 
@@ -1205,28 +1177,32 @@
         const b = g.black;
         if (!stats[w] || !stats[b]) continue;
 
-        const wScore = g.whiteResult === 'w' ? 1 : (g.whiteResult === 'd' ? 0.5 : 0);
-        const bScore = g.blackResult === 'w' ? 1 : (g.blackResult === 'd' ? 0.5 : 0);
-
         stats[w].games.push(g);
         stats[b].games.push(g);
-        stats[w].pts += wScore;
-        stats[b].pts += bScore;
 
         if (g.whiteResult === 'w') { stats[w].w++; stats[b].l++; }
         else if (g.whiteResult === 'd') { stats[w].d++; stats[b].d++; }
         else { stats[w].l++; stats[b].w++; }
 
-        pair[w][b].games++;
-        pair[b][w].games++;
-        pair[w][b].pts += wScore;
-        pair[b][w].pts += bScore;
-        if (g.whiteResult === 'w') { pair[w][b].w++; pair[b][w].l++; }
-        else if (g.whiteResult === 'd') { pair[w][b].d++; pair[b][w].d++; }
-        else { pair[w][b].l++; pair[b][w].w++; }
+        pair[w][b].games.push(g);
+        pair[b][w].games.push(g);
+
+        if (g.whiteResult === 'w') {
+          pair[w][b].w++;
+          pair[b][w].l++;
+          pair[w][b].seriesScore += 1;
+        } else if (g.whiteResult === 'd') {
+          pair[w][b].d++;
+          pair[b][w].d++;
+          pair[w][b].seriesScore += 0.5;
+          pair[b][w].seriesScore += 0.5;
+        } else {
+          pair[w][b].l++;
+          pair[b][w].w++;
+          pair[b][w].seriesScore += 1;
+        }
       }
 
-      // Check all 21 unique pairs for 5 games minimum played
       const pendingMatchups = [];
       let completedMatchups = 0;
       const totalMatchups = (keys.length * (keys.length - 1)) / 2;
@@ -1235,7 +1211,7 @@
         for (let j = i + 1; j < keys.length; j++) {
           const k1 = keys[i];
           const k2 = keys[j];
-          const played = pair[k1][k2].games;
+          const played = pair[k1][k2].games.length;
           if (played >= MIN_H2H_GAMES) {
             completedMatchups++;
           } else {
@@ -1253,51 +1229,46 @@
 
       const allMatchupsComplete = pendingMatchups.length === 0;
 
-      // Build "who beats who" relations
+      // Award +3 / -3 / 0 points per opponent matchup/series ONLY once 5/5 games are played
       for (const k1 of keys) {
-        if (!stats[k1].games.length) continue;
         for (const k2 of keys) {
-          if (k1 === k2 || !stats[k2].games.length) continue;
+          if (k1 === k2) continue;
           const p12 = pair[k1][k2];
           const p21 = pair[k2][k1];
-          if (!p12.games) continue;
-          const label = p12.games >= MIN_H2H_GAMES
-            ? stats[k2].displayName
-            : `${stats[k2].displayName} (${p12.games}/${MIN_H2H_GAMES})`;
-          if (p12.pts > p21.pts) {
-            stats[k1].beats.push(label);
+          const played = p12.games.length;
+          if (played < MIN_H2H_GAMES) {
+            p12.pts = 0;
+            p12.pointsUnlocked = false;
+            continue;
+          }
+          p12.pointsUnlocked = true;
+          stats[k1].unlockedMatchups++;
+          if (p12.seriesScore > p21.seriesScore) {
+            p12.pts = 3;
+            stats[k1].pts += 3;
+            stats[k1].beats.push(stats[k2].displayName);
             stats[k1].h2hWinsCount++;
-            stats[k1].h2hNet += (p12.pts - p21.pts);
-          } else if (p12.pts < p21.pts) {
-            stats[k1].losesTo.push(label);
+          } else if (p12.seriesScore < p21.seriesScore) {
+            p12.pts = -3;
+            stats[k1].pts -= 3;
+            stats[k1].losesTo.push(stats[k2].displayName);
             stats[k1].h2hLossesCount++;
-            stats[k1].h2hNet -= (p21.pts - p12.pts);
+          } else {
+            p12.pts = 0;
           }
         }
       }
 
-      function directCompare(a, b) {
-        const ab = pair[a.key][b.key];
-        const ba = pair[b.key][a.key];
-        if (ab && ba && ab.games > 0 && ab.pts !== ba.pts) {
-          return ba.pts - ab.pts;
-        }
-        return 0;
-      }
+      const standings = Object.values(stats).sort((a, b) =>
+        b.pts - a.pts ||
+        b.h2hWinsCount - a.h2hWinsCount ||
+        b.w - a.w ||
+        a.l - b.l ||
+        b.games.length - a.games.length ||
+        a.displayName.localeCompare(b.displayName)
+      );
 
-      const standings = Object.values(stats)
-        .sort((a, b) =>
-          b.h2hWinsCount - a.h2hWinsCount ||
-          directCompare(a, b) ||
-          b.h2hNet - a.h2hNet ||
-          b.pts - a.pts ||
-          b.w - a.w ||
-          a.l - b.l ||
-          b.games.length - a.games.length ||
-          a.displayName.localeCompare(b.displayName)
-        );
-
-      return {
+      const data = {
         startSec,
         games,
         standings,
@@ -1308,9 +1279,10 @@
         totalMatchups,
         allMatchupsComplete
       };
+      state.lastKampionati = data;
+      return data;
     }
 
-    // --- Rendering ---
     function renderRosterChips() {
       rosterChips.innerHTML = state.roster.map(u => {
         const p = state.players[u.toLowerCase()];
@@ -1328,16 +1300,9 @@
       const el = document.getElementById(containerId);
       const medals = ['text-amber-300', 'text-slate-300', 'text-amber-600'];
       if (!winners.length) {
-        el.innerHTML = `
-          <div class="rounded-xl border border-dashed border-slate-700/80 bg-slate-950/40 px-3 py-5 text-center">
-            <i class="fa-regular fa-calendar-xmark text-slate-500 text-lg"></i>
-            <p class="mt-2 text-xs font-semibold text-slate-300">No games played</p>
-            <p class="mt-1 text-[10px] text-slate-500">No group matches in this period yet.</p>
-          </div>
-        `;
+        el.innerHTML = `<div class="rounded-xl border border-dashed border-slate-700/80 bg-slate-950/40 px-3 py-4 text-center text-xs text-slate-400">Nuk ka lojëra në këtë periudhë.</div>`;
         return;
       }
-
       el.innerHTML = winners.map((w, idx) => `
         <button type="button" onclick="openPeriodGamesModal('${escapeHtml(w.key)}', '${escapeHtml(periodLabel)}')" class="w-full flex items-center justify-between px-3 py-2 rounded-xl bg-slate-950/80 hover:bg-slate-900 border border-slate-800/90 transition text-left cursor-pointer">
           <div class="flex items-center gap-2.5 min-w-0">
@@ -1345,10 +1310,7 @@
             <img src="${escapeHtml(w.avatar)}" alt="${escapeHtml(w.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-6 h-6 rounded-full object-cover shrink-0" />
             <span class="text-xs font-semibold text-white truncate">${escapeHtml(w.displayName)}</span>
           </div>
-          <div class="text-right shrink-0 ml-2">
-            <span class="text-xs font-bold text-emerald-400">${w.pts} pts</span>
-            <span class="text-[10px] text-slate-500 ml-1">(${w.w}W-${w.l}L-${w.d}D)</span>
-          </div>
+          <div class="text-right shrink-0 ml-2 text-xs font-bold text-emerald-400">${w.pts} pts</div>
         </button>
       `).join('');
     }
@@ -1364,109 +1326,155 @@
         allMatchupsComplete
       } = computeKampionati();
 
-      document.getElementById('kampionatiStatusBadge').textContent = 'Counting games from date 19, time 20:00';
-      document.getElementById('kampionatiMatchupProgressTopBadge').textContent = `${completedMatchups} / ${totalMatchups} matchups completed (5g min)`;
-      document.getElementById('kampionatiMatchupProgressBadge').textContent = `${completedMatchups} / ${totalMatchups} completed (5g min)`;
-      document.getElementById('kampionatiGamesCount').textContent = `${games.length} game(s)`;
+      document.getElementById('kampionatiMatchupProgressTopBadge').innerHTML =
+        `<i class="fa-solid fa-list-check text-amber-400"></i> ${completedMatchups} / ${totalMatchups} përballje (min 5 lojëra)`;
+      document.getElementById('kampionatiMatchupProgressBadge').textContent = `${completedMatchups} / ${totalMatchups} të përfunduara`;
+      document.getElementById('kampionatiGamesCount').textContent = `${games.length} lojëra`;
 
       const podiumTitleEl = document.getElementById('kampionatiPodiumTitle');
       const podiumEl = document.getElementById('kampionatiPodium');
 
+      const rankSlots = [
+        { label: '#1', category: 'Kampion', fullLabel: '#1 FITUESI', border: 'border-amber-400/60', bg: 'bg-amber-500/10', badge: 'text-amber-300', icon: 'fa-crown' },
+        { label: '#2', category: 'Vendi 2', fullLabel: '#2 VENDI I DYTË', border: 'border-slate-400/50', bg: 'bg-slate-400/10', badge: 'text-slate-200', icon: 'fa-medal' },
+        { label: '#3', category: 'Vendi 3', fullLabel: '#3 VENDI I TRETË', border: 'border-orange-500/40', bg: 'bg-orange-500/10', badge: 'text-orange-300', icon: 'fa-award' }
+      ];
+
       if (!allMatchupsComplete) {
-        podiumTitleEl.textContent = 'Ranks Locked Until All Matchups Complete';
-        podiumEl.innerHTML = `
-          <div class="md:col-span-3 rounded-2xl border border-dashed border-amber-500/40 bg-amber-500/5 p-6 text-center">
-            <i class="fa-solid fa-lock text-amber-400 text-2xl"></i>
-            <p class="mt-2 text-sm font-extrabold text-white">Top 1 · 2 · 3 Locked</p>
-            <p class="mt-1 text-xs text-slate-300">
-              <strong class="text-amber-300">${completedMatchups} / ${totalMatchups} matchups completed (5g min)</strong> — Final ranks and the Top 1 / 2 / 3 podium unlock once every pair plays at least <strong>${MIN_H2H_GAMES} games</strong>.
-            </p>
-          </div>
-        `;
-      } else {
-        podiumTitleEl.textContent = 'Top 1 · 2 · 3 Winners (Direct H2H)';
-        const rankStyles = [
-          { label: '#1 WINNER', border: 'border-amber-400/60', bg: 'bg-amber-500/10', badge: 'text-amber-300', icon: 'fa-crown' },
-          { label: '#2 RUNNER-UP', border: 'border-slate-400/50', bg: 'bg-slate-400/10', badge: 'text-slate-200', icon: 'fa-medal' },
-          { label: '#3 THIRD PLACE', border: 'border-orange-500/40', bg: 'bg-orange-500/10', badge: 'text-orange-300', icon: 'fa-award' }
-        ];
-        podiumEl.innerHTML = top3.map((p, idx) => {
-          const s = rankStyles[idx];
-          const beatsText = p.beats.length ? `Beats: ${p.beats.join(', ')}` : 'No direct H2H edge';
-          const losesText = p.losesTo.length ? `Lost H2H to: ${p.losesTo.join(', ')}` : '';
+        podiumTitleEl.textContent = `Top 1 · 2 · 3 të përkohshëm (${completedMatchups}/${totalMatchups} përballje 5/5)`;
+        podiumEl.innerHTML = rankSlots.map((s, idx) => {
+          const candidate = top3[idx];
+          const candidateName = candidate ? escapeHtml(candidate.displayName) : '—';
+          const candidateKeyAttr = candidate ? `onclick="openKampionatiPlayerModal('${escapeHtml(candidate.key)}')"` : '';
+          const interactiveCls = candidate
+            ? 'hover:brightness-110 active:scale-[0.99] cursor-pointer'
+            : 'cursor-default';
+
+          // Lock pill on top -> category block -> separate nested "Mund të jetë" block underneath
           return `
-            <button type="button" onclick="openPeriodGamesModal('${escapeHtml(p.key)}', 'KAMPIONATI')" class="rounded-2xl border ${s.border} ${s.bg} p-4 text-left hover:brightness-110 transition cursor-pointer flex flex-col gap-3">
-              <div class="flex items-center justify-between">
-                <span class="text-[11px] font-extrabold uppercase tracking-wider ${s.badge}">
-                  <i class="fa-solid ${s.icon} mr-1"></i>${s.label}
+            <div ${candidateKeyAttr} role="${candidate ? 'button' : 'group'}" tabindex="${candidate ? '0' : '-1'}" class="rounded-xl sm:rounded-2xl border border-dashed ${candidate ? `${s.border} ${s.bg}` : 'border-slate-700/90 bg-slate-950/70'} p-2.5 sm:p-3.5 transition ${interactiveCls} flex flex-col items-center text-center gap-2 min-w-0">
+              <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/30 text-[9px] sm:text-[10px] font-bold text-amber-300">
+                <i class="fa-solid fa-lock text-[8px]"></i>
+                <span>E papërcaktuar</span>
+              </span>
+              <div class="w-full rounded-lg bg-slate-950/55 border border-slate-800/80 px-2 py-1.5 flex items-center justify-center min-w-0">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider ${candidate ? s.badge : 'text-slate-400'} leading-tight truncate">
+                  ${s.category}
                 </span>
-                <span class="text-xs font-bold text-emerald-400">${p.h2hWinsCount} H2H beats</span>
               </div>
-              <div class="flex items-center gap-3">
-                <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-11 h-11 rounded-full object-cover border border-slate-700" />
+              <div class="w-full rounded-lg bg-slate-900/75 border border-slate-800/90 px-2 py-1.5 flex flex-col items-center leading-tight min-w-0">
+                <span class="text-[9px] sm:text-[10px] text-slate-400">Mund të jetë</span>
+                <span class="text-[11px] sm:text-xs font-bold ${candidate ? 'text-white' : 'text-slate-500'} truncate max-w-full mt-0.5">${candidateName}</span>
+              </div>
+            </div>
+          `;
+        }).join('');
+      } else {
+        podiumTitleEl.textContent = 'Top 1 · 2 · 3 Fituesit';
+        podiumEl.innerHTML = top3.map((p, idx) => {
+          const s = rankSlots[idx];
+          return `
+            <button type="button" onclick="openKampionatiPlayerModal('${escapeHtml(p.key)}')" class="rounded-xl sm:rounded-2xl border ${s.border} ${s.bg} p-2.5 sm:p-4 text-left hover:brightness-110 transition cursor-pointer flex flex-col gap-2 min-w-0">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[10px] sm:text-[11px] font-extrabold uppercase tracking-wider ${s.badge} truncate">
+                  <i class="fa-solid ${s.icon} mr-1"></i><span class="sm:hidden">${s.label}</span><span class="hidden sm:inline">${s.fullLabel}</span>
+                </span>
+                <span class="text-[11px] sm:text-sm font-black tabular-nums ${getKpPointsColorClass(p.pts)} shrink-0">${formatKpPoints(p.pts)}</span>
+              </div>
+              <div class="flex items-center gap-2 min-w-0">
+                <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-7 h-7 sm:w-10 sm:h-10 rounded-full object-cover border border-slate-700 shrink-0" />
                 <div class="min-w-0">
-                  <div class="text-base font-extrabold text-white truncate">${escapeHtml(p.displayName)}</div>
-                  <div class="text-xs text-slate-300 mt-0.5 tabular-nums">${p.pts} pts · <span class="text-emerald-400 font-semibold">${p.w}W</span>-<span class="text-rose-400 font-semibold">${p.l}L</span>-<span class="text-slate-300 font-semibold">${p.d}D</span></div>
+                  <div class="text-xs sm:text-base font-extrabold text-white truncate">${escapeHtml(p.displayName)}</div>
+                  <div class="text-[10px] sm:text-xs text-slate-300 tabular-nums truncate">${p.w}F · ${p.l}H · ${p.d}B</div>
                 </div>
-              </div>
-              <div class="pt-2 border-t border-slate-800/70 text-[11px] space-y-0.5">
-                <div class="text-emerald-300 truncate">${escapeHtml(beatsText)}</div>
-                ${losesText ? `<div class="text-rose-300 truncate">${escapeHtml(losesText)}</div>` : ''}
               </div>
             </button>
           `;
         }).join('');
       }
 
-      const standingsBody = document.getElementById('kampionatiStandingsBody');
-      standingsBody.innerHTML = standings.map((p, idx) => {
-        const rankCell = allMatchupsComplete
-          ? `<span class="font-bold ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${idx + 1}</span>`
-          : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-800 text-slate-400">TBD</span>`;
+      const mobileCardsEl = document.getElementById('kampionatiMobileCards');
+      mobileCardsEl.innerHTML = standings.map((p, idx) => {
+        const rankBadge = idx === 0 && p.games.length > 0
+          ? 'bg-amber-400/20 text-amber-300 border-amber-400/40'
+          : (idx === 1 && p.games.length > 0 ? 'bg-slate-400/20 text-slate-200 border-slate-400/30'
+          : (idx === 2 && p.games.length > 0 ? 'bg-orange-500/20 text-orange-300 border-orange-500/30'
+          : 'bg-slate-800/80 text-slate-400 border-slate-700'));
         return `
-          <tr class="hover:bg-slate-900/60 transition">
-            <td class="py-3 px-4">${rankCell}</td>
-            <td class="py-3 px-4">
-              <div class="flex items-center gap-2.5">
-                <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-7 h-7 rounded-full object-cover" />
-                <span class="font-semibold text-white">${escapeHtml(p.displayName)}</span>
+          <button type="button" onclick="openKampionatiPlayerModal('${escapeHtml(p.key)}')" class="w-full flex items-center gap-3 p-3.5 rounded-2xl bg-slate-950/90 hover:bg-slate-900 active:scale-[0.99] border border-slate-800/90 transition text-left cursor-pointer min-h-[72px]">
+            <div class="w-8 h-8 rounded-xl border ${rankBadge} flex items-center justify-center text-xs font-black shrink-0 tabular-nums">
+              ${idx + 1}
+            </div>
+            <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-10 h-10 rounded-full object-cover border border-slate-700 shrink-0" />
+            <div class="min-w-0 flex-1">
+              <div class="text-sm font-extrabold text-white truncate">${escapeHtml(p.displayName)}</div>
+              <div class="flex flex-wrap items-center gap-1.5 mt-1 text-[11px] font-semibold tabular-nums">
+                <span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-300">
+                  <span class="text-emerald-400">${p.w}F</span> · <span class="text-rose-400">${p.l}H</span> · <span class="text-slate-400">${p.d}B</span>
+                </span>
+                <span class="px-2 py-0.5 rounded-md bg-slate-900 border border-slate-800 text-slate-400">${p.games.length} lojëra</span>
               </div>
-            </td>
-            <td class="py-3 px-4 font-bold text-amber-300 tabular-nums">${p.h2hWinsCount}</td>
-            <td class="py-3 px-4 text-xs">
-              ${p.beats.length ? `<span class="text-emerald-300">▲ ${escapeHtml(p.beats.join(', '))}</span>` : '<span class="text-slate-500">—</span>'}
-              ${p.losesTo.length ? `<div class="text-rose-300 mt-0.5">▼ ${escapeHtml(p.losesTo.join(', '))}</div>` : ''}
-            </td>
-            <td class="py-3 px-4 font-semibold text-white tabular-nums">${p.pts}</td>
-            <td class="py-3 px-4 text-xs font-mono whitespace-nowrap tabular-nums">
-              <span class="text-emerald-400 font-bold">${p.w}</span>
-              <span class="text-slate-500 mx-0.5">-</span>
-              <span class="text-rose-400 font-bold">${p.l}</span>
-              <span class="text-slate-500 mx-0.5">-</span>
-              <span class="text-slate-300 font-bold">${p.d}</span>
-            </td>
-            <td class="py-3 px-4 text-slate-300 tabular-nums">${p.games.length}</td>
-          </tr>
+            </div>
+            <div class="flex items-center gap-2 shrink-0">
+              <div class="px-2.5 py-1.5 rounded-xl border text-xs font-black tabular-nums ${getKpPointsBadgeClass(p.pts)}">
+                ${formatKpPoints(p.pts)}
+              </div>
+              <i class="fa-solid fa-chevron-right text-slate-500 text-xs"></i>
+            </div>
+          </button>
         `;
       }).join('');
 
+      const standingsBody = document.getElementById('kampionatiStandingsBody');
+      standingsBody.innerHTML = standings.map((p, idx) => `
+        <tr onclick="openKampionatiPlayerModal('${escapeHtml(p.key)}')" class="hover:bg-slate-900/80 transition cursor-pointer">
+          <td class="py-3.5 px-4 font-extrabold tabular-nums ${idx < 3 ? 'text-amber-300' : 'text-slate-400'}">${idx + 1}</td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-2.5">
+              <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-8 h-8 rounded-full object-cover border border-slate-700" />
+              <span class="font-bold text-white">${escapeHtml(p.displayName)}</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4">
+            <span class="inline-flex px-2.5 py-1 rounded-lg border text-xs font-black tabular-nums ${getKpPointsBadgeClass(p.pts)}">
+              ${formatKpPoints(p.pts)}
+            </span>
+          </td>
+          <td class="py-3.5 px-4 font-semibold text-emerald-400 tabular-nums">${p.w}</td>
+          <td class="py-3.5 px-4 font-semibold text-rose-400 tabular-nums">${p.l}</td>
+          <td class="py-3.5 px-4 font-semibold text-slate-300 tabular-nums">${p.d}</td>
+          <td class="py-3.5 px-4 text-slate-300 tabular-nums">${p.games.length}</td>
+          <td class="py-3.5 px-4 text-right text-xs text-slate-400">
+            <span class="inline-flex items-center gap-1.5 text-amber-300 font-semibold">
+              Historia <i class="fa-solid fa-chevron-right text-[10px]"></i>
+            </span>
+          </td>
+        </tr>
+      `).join('');
+
       const pendingGrid = document.getElementById('kampionatiPendingGrid');
+      pendingGrid.classList.toggle('hidden', !state.showPendingMatchups);
+      pendingGrid.classList.toggle('flex', state.showPendingMatchups);
+      togglePendingBtn.setAttribute('aria-expanded', String(state.showPendingMatchups));
+      togglePendingLabel.textContent = state.showPendingMatchups ? 'Fshih Përballjet e mbetura' : 'Shfaq Përballjet e mbetura';
+      togglePendingIcon.className = state.showPendingMatchups ? 'fa-solid fa-chevron-up text-[10px]' : 'fa-solid fa-chevron-down text-[10px]';
+
       if (pendingMatchups.length === 0) {
         pendingGrid.innerHTML = `
-          <div class="sm:col-span-2 lg:col-span-3 rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center text-xs font-semibold text-emerald-300">
-            <i class="fa-solid fa-circle-check mr-1.5"></i>All ${totalMatchups} matchups have completed at least ${MIN_H2H_GAMES} games! Final ranks are unlocked.
+          <div class="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-4 text-center text-xs font-semibold text-emerald-300">
+            <i class="fa-solid fa-circle-check mr-1.5"></i>Të 21 përballjet kanë arritur minimumi 5 lojëra!
           </div>
         `;
       } else {
         pendingGrid.innerHTML = pendingMatchups.map(m => {
           const pct = Math.min(100, Math.round((m.played / MIN_H2H_GAMES) * 100));
           return `
-            <button type="button" onclick="jumpToComparator('${escapeHtml(m.p1Key)}', '${escapeHtml(m.p2Key)}')" class="p-3 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-amber-400/60 text-left transition cursor-pointer">
+            <button type="button" onclick="openKampionatiPlayerModal('${escapeHtml(m.p1Key)}')" class="w-full p-3 rounded-xl bg-slate-950/90 border border-slate-800 hover:border-amber-400/60 text-left transition cursor-pointer">
               <div class="flex items-center justify-between gap-2 text-xs font-bold text-white">
                 <span class="truncate">${escapeHtml(m.p1Name)} <span class="text-slate-500 font-normal">vs</span> ${escapeHtml(m.p2Name)}</span>
-                <span class="text-[10px] font-semibold text-amber-300 shrink-0">${m.remaining} left</span>
+                <span class="text-[10px] font-bold text-amber-300 shrink-0">${formatMatchupCount(m.played)}</span>
               </div>
-              <div class="text-[11px] text-slate-400 mt-1 tabular-nums">${m.played} / ${MIN_H2H_GAMES} games played</div>
+              <div class="text-[11px] text-slate-400 mt-1">Edhe ${m.remaining} lojë të mbetura</div>
               <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
                 <div class="h-full bg-amber-400 transition-all" style="width:${pct}%"></div>
               </div>
@@ -1475,16 +1483,140 @@
         }).join('');
       }
 
-      document.getElementById('kampionatiGamesList').innerHTML = games.length
-        ? games.map(g => renderGameCard(g)).join('')
-        : '<div class="text-xs text-slate-400 py-3">No Kampionati games recorded from this start time yet.</div>';
+      const gamesListEl = document.getElementById('kampionatiGamesList');
+      gamesListEl.classList.toggle('hidden', !state.showKampionatiGames);
+      toggleGamesBtn.setAttribute('aria-expanded', String(state.showKampionatiGames));
+      toggleGamesLabel.textContent = state.showKampionatiGames ? 'Fshih Ndeshjet e Kampionatit' : 'Shfaq Ndeshjet e Kampionatit';
+      toggleGamesIcon.className = state.showKampionatiGames ? 'fa-solid fa-chevron-up text-[10px]' : 'fa-solid fa-chevron-down text-[10px]';
+
+      gamesListEl.innerHTML = games.length
+        ? games.map(g => renderKampionatiGameCard(g)).join('')
+        : '<div class="text-xs text-slate-400 py-4 text-center border border-dashed border-slate-800 rounded-xl">Ende nuk ka lojëra në Kampionat.</div>';
+    }
+
+    function openKampionatiPlayerModal(playerKey) {
+      const data = state.lastKampionati || computeKampionati();
+      const player = data.standings.find(s => s.key === playerKey);
+      if (!player) return;
+
+      document.getElementById('kpModalAvatar').src = player.avatar || FALLBACK_AVATAR;
+      document.getElementById('kpModalName').textContent = player.displayName;
+      document.getElementById('kpModalSummary').textContent = `${player.games.length} lojëra në Kampionat`;
+
+      document.getElementById('kpModalStatsStrip').innerHTML = `
+        <div>
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Pikë</div>
+          <div class="text-base font-black tabular-nums ${getKpPointsColorClass(player.pts)}">${formatKpPoints(player.pts)}</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Fitore</div>
+          <div class="text-base font-black tabular-nums text-emerald-400">${player.w}</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Humbje</div>
+          <div class="text-base font-black tabular-nums text-rose-400">${player.l}</div>
+        </div>
+        <div>
+          <div class="text-[10px] uppercase text-slate-400 font-bold">Barazim</div>
+          <div class="text-base font-black tabular-nums text-slate-300">${player.d}</div>
+        </div>
+      `;
+
+      const otherKeys = state.roster.map(u => u.toLowerCase()).filter(k => k !== playerKey);
+      const listEl = document.getElementById('kpModalOpponentsList');
+
+      listEl.innerHTML = otherKeys.map(oppKey => {
+        const opp = state.players[oppKey];
+        const cell = data.pair[playerKey]?.[oppKey] || { w: 0, d: 0, l: 0, pts: 0, pointsUnlocked: false, games: [] };
+        const played = cell.games.length;
+        const countLabel = formatMatchupCount(played);
+        const isUnlocked = cell.pointsUnlocked || played >= MIN_H2H_GAMES;
+        const ptsBadgeHtml = isUnlocked
+          ? `<span class="px-2.5 py-1 rounded-lg border text-xs font-black tabular-nums ${getKpPointsBadgeClass(cell.pts)}">${formatKpPoints(cell.pts)} pikë</span>`
+          : `<span class="px-2.5 py-1 rounded-lg border border-slate-700 bg-slate-800/80 text-slate-300 text-[11px] font-bold tabular-nums"><i class="fa-solid fa-lock text-amber-400 mr-1"></i>E kyçur (${played}/${MIN_H2H_GAMES})</span>`;
+        const gamesHtml = played > 0
+          ? [...cell.games].sort((a, b) => (b.end_time || 0) - (a.end_time || 0)).map(g => renderKampionatiGameCard(g, playerKey)).join('')
+          : '<div class="text-xs text-slate-400 py-3 text-center">Nuk keni luajtur ende kundër këtij lojtari.</div>';
+
+        return `
+          <div class="accordion-item rounded-2xl border border-slate-800 bg-slate-950/90 overflow-hidden">
+            <button type="button" onclick="toggleOpponentAccordion(this)" class="w-full min-h-[58px] px-3.5 py-3 flex items-center justify-between gap-2.5 text-left hover:bg-slate-900/90 transition cursor-pointer">
+              <div class="flex items-center gap-2.5 min-w-0">
+                <img src="${escapeHtml(opp?.avatar || FALLBACK_AVATAR)}" alt="${escapeHtml(opp?.displayName || oppKey)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-9 h-9 rounded-full object-cover border border-slate-700 shrink-0" />
+                <div class="min-w-0">
+                  <div class="text-sm font-bold text-white truncate">${escapeHtml(opp?.displayName || oppKey)}</div>
+                  <div class="text-[11px] text-slate-400 tabular-nums mt-0.5">
+                    <span class="text-emerald-400 font-semibold">${cell.w}F</span> ·
+                    <span class="text-rose-400 font-semibold">${cell.l}H</span> ·
+                    <span class="text-slate-300 font-semibold">${cell.d}B</span>
+                    <span class="mx-1 text-slate-600">|</span>
+                    <span class="font-bold ${played > 5 ? 'text-amber-300' : 'text-slate-300'}">${countLabel}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                ${ptsBadgeHtml}
+                <i class="fa-solid fa-chevron-down accordion-chevron text-slate-500 text-xs"></i>
+              </div>
+            </button>
+            <div class="accordion-body border-t border-slate-800/80 bg-slate-950/60 p-3 space-y-2">
+              ${gamesHtml}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      kampionatiPlayerModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeKampionatiPlayerModal() {
+      kampionatiPlayerModal.classList.add('hidden');
+      document.body.style.overflow = '';
+    }
+
+    function toggleOpponentAccordion(btn) {
+      const item = btn.closest('.accordion-item');
+      if (!item) return;
+      item.classList.toggle('is-open');
+    }
+
+    function renderKampionatiGameCard(g, perspectiveKey = null) {
+      const dateStr = g.end_time ? new Date(g.end_time * 1000).toLocaleString('sq-AL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pa datë';
+      const wName = state.players[g.white]?.displayName || g.white;
+      const bName = state.players[g.black]?.displayName || g.black;
+      let badge = `<span class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 uppercase">${escapeHtml(g.time_class || 'game')}</span>`;
+
+      if (perspectiveKey) {
+        const res = g.white === perspectiveKey ? g.whiteResult : g.blackResult;
+        if (res === 'w') badge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">FITORE</span>';
+        else if (res === 'd') badge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-slate-700/80 text-slate-200 border border-slate-600">BARAZIM</span>';
+        else badge = '<span class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-rose-500/20 text-rose-300 border border-rose-500/30">HUMBJE</span>';
+      }
+
+      const termination = formatTermination(g.whiteResult === 'w' ? g.blackOutcome : g.whiteOutcome);
+
+      return `
+        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800/90 text-xs">
+          <div class="flex flex-wrap items-center gap-2 min-w-0">
+            ${badge}
+            <span class="font-semibold text-white">⚪ ${escapeHtml(wName)}</span>
+            <span class="text-slate-500">vs</span>
+            <span class="font-semibold text-white">⚫ ${escapeHtml(bName)}</span>
+            <span class="text-slate-500 hidden sm:inline">· ${escapeHtml(termination)}</span>
+          </div>
+          <div class="flex items-center gap-2.5 text-[11px] shrink-0">
+            <span class="text-slate-400">${escapeHtml(dateStr)}</span>
+            ${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-bold">Shiko</a>` : ''}
+          </div>
+        </div>
+      `;
     }
 
     function renderAllViews() {
-      renderPodium('dailyPodium', computePeriodWinners(86400), 'Last 24 Hours');
-      renderPodium('weeklyPodium', computePeriodWinners(7 * 86400), 'Last 7 Days');
-      renderPodium('monthlyPodium', computePeriodWinners(30 * 86400), 'Last 30 Days');
-
+      renderPodium('dailyPodium', computePeriodWinners(86400), '24 orët e fundit');
+      renderPodium('weeklyPodium', computePeriodWinners(7 * 86400), '7 ditët e fundit');
+      renderPodium('monthlyPodium', computePeriodWinners(30 * 86400), '30 ditët e fundit');
       renderKampionati();
       renderLeaderboard();
       renderMatrix();
@@ -1494,85 +1626,40 @@
 
     function renderLeaderboard() {
       const ranked = getRankedPlayers();
-      document.getElementById('totalScopedGamesBadge').textContent = `${state.filteredGames.length} group games`;
+      document.getElementById('totalScopedGamesBadge').textContent = `${state.filteredGames.length} lojëra`;
       const tbody = document.getElementById('leaderboardBody');
-
-      tbody.innerHTML = ranked.map((p, idx) => {
-        const isExpanded = state.expandedRow === p.username;
-        const opponentsHtml = state.roster
-          .filter(u => u.toLowerCase() !== p.username)
-          .map(u => {
-            const k2 = u.toLowerCase();
-            const cell = state.h2hMatrix[p.username]?.[k2] || { w: 0, d: 0, l: 0 };
-            const total = cell.w + cell.d + cell.l;
-            const pct = total > 0 ? Math.round(((cell.w + cell.d * 0.5) / total) * 100) : 0;
-            return `
-              <button type="button" onclick="event.stopPropagation(); jumpToComparator('${escapeHtml(p.username)}', '${escapeHtml(k2)}')" class="p-3 rounded-xl bg-slate-950 border border-slate-800 hover:border-emerald-500/50 text-left transition cursor-pointer">
-                <div class="flex items-center justify-between text-xs font-semibold text-white">
-                  <span>${escapeHtml(u)}</span>
-                  <span class="text-slate-400">${total}g</span>
-                </div>
-                <div class="text-[11px] text-slate-400 mt-1 tabular-nums">${cell.w}W · ${cell.d}D · ${cell.l}L (${pct}%)</div>
-                <div class="w-full h-1.5 bg-slate-800 rounded-full overflow-hidden mt-2">
-                  <div class="h-full bg-emerald-400" style="width:${pct}%"></div>
-                </div>
-              </button>
-            `;
-          }).join('');
-
-        return `
-          <tr data-player="${escapeHtml(p.username)}" class="hover:bg-slate-900/70 transition cursor-pointer">
-            <td class="py-3.5 px-4 font-bold text-slate-400">${idx + 1}</td>
-            <td class="py-3.5 px-4">
-              <div class="flex items-center gap-2.5">
-                <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-7 h-7 rounded-full object-cover" />
-                <span class="font-semibold text-white">${escapeHtml(p.displayName)}</span>
-              </div>
-            </td>
-            <td class="py-3.5 px-4 font-bold text-emerald-400 tabular-nums">${p.powerRating}</td>
-            <td class="py-3.5 px-4 font-mono text-slate-200 tabular-nums">${p.groupElo}</td>
-            <td class="py-3.5 px-4 font-semibold text-white tabular-nums">${p.h2h.pts}</td>
-            <td class="py-3.5 px-4 text-xs font-mono whitespace-nowrap tabular-nums text-slate-300">${p.h2h.w} - ${p.h2h.l} - ${p.h2h.d}</td>
-            <td class="py-3.5 px-4 text-slate-300 tabular-nums">${p.h2h.games}</td>
-            <td class="py-3.5 px-4 text-slate-300 tabular-nums">${p.h2h.winRate}%</td>
-            <td class="py-3.5 px-4 text-xs text-slate-400">
-              ${p.bestVictim ? `<span class="text-emerald-400">▲ ${escapeHtml(p.bestVictim)}</span>` : '—'}
-              ${p.nemesis ? ` · <span class="text-rose-400">▼ ${escapeHtml(p.nemesis)}</span>` : ''}
-            </td>
-          </tr>
-          ${isExpanded ? `
-            <tr class="leaderboard-details-row bg-slate-950/60">
-              <td colspan="9" class="p-4">
-                <div class="text-xs font-semibold text-slate-300 mb-2.5">Head-to-Head Breakdown for ${escapeHtml(p.displayName)}</div>
-                <div class="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-6 gap-2.5">${opponentsHtml}</div>
-              </td>
-            </tr>
-          ` : ''}
-        `;
-      }).join('');
+      tbody.innerHTML = ranked.map((p, idx) => `
+        <tr data-player="${escapeHtml(p.username)}" class="hover:bg-slate-900/70 transition cursor-pointer">
+          <td class="py-3.5 px-4 font-bold text-slate-400">${idx + 1}</td>
+          <td class="py-3.5 px-4">
+            <div class="flex items-center gap-2.5">
+              <img src="${escapeHtml(p.avatar)}" alt="${escapeHtml(p.displayName)}" onerror="this.src='${FALLBACK_AVATAR}'" class="w-7 h-7 rounded-full object-cover" />
+              <span class="font-semibold text-white">${escapeHtml(p.displayName)}</span>
+            </div>
+          </td>
+          <td class="py-3.5 px-4 font-bold text-emerald-400 tabular-nums">${p.powerRating}</td>
+          <td class="py-3.5 px-4 font-mono text-slate-200 tabular-nums">${p.groupElo}</td>
+          <td class="py-3.5 px-4 font-semibold text-white tabular-nums">${p.h2h.pts}</td>
+          <td class="py-3.5 px-4 text-xs font-mono whitespace-nowrap tabular-nums text-slate-300">${p.h2h.w} - ${p.h2h.l} - ${p.h2h.d}</td>
+          <td class="py-3.5 px-4 text-slate-300 tabular-nums">${p.h2h.games}</td>
+          <td class="py-3.5 px-4 text-slate-300 tabular-nums">${p.h2h.winRate}%</td>
+          <td class="py-3.5 px-4 text-xs text-slate-400">—</td>
+        </tr>
+      `).join('');
     }
-
-    document.getElementById('leaderboardBody').addEventListener('click', (event) => {
-      const playerRow = event.target.closest('tr[data-player]');
-      if (!playerRow) return;
-      state.expandedRow = state.expandedRow === playerRow.dataset.player ? null : playerRow.dataset.player;
-      renderLeaderboard();
-    });
 
     function renderMatrix() {
       const keys = state.roster.map(u => u.toLowerCase());
-      let html = '<table class="w-full text-center border-collapse text-xs"><thead><tr><th class="p-2.5 text-left text-slate-400">Player</th>';
+      let html = '<table class="w-full text-center border-collapse text-xs"><thead><tr><th class="p-2.5 text-left text-slate-400">Lojtari</th>';
       for (const u of state.roster) html += `<th class="p-2.5 text-slate-300 font-semibold">${escapeHtml(u)}</th>`;
       html += '</tr></thead><tbody>';
-
       for (let i = 0; i < keys.length; i++) {
         const k1 = keys[i];
         html += `<tr class="border-t border-slate-800/80"><td class="p-2.5 text-left font-semibold text-white">${escapeHtml(state.roster[i])}</td>`;
         for (let j = 0; j < keys.length; j++) {
           const k2 = keys[j];
-          if (i === j) {
-            html += '<td class="p-2.5 bg-slate-900/60 text-slate-600">—</td>';
-          } else {
+          if (i === j) html += '<td class="p-2.5 bg-slate-900/60 text-slate-600">—</td>';
+          else {
             const c = state.h2hMatrix[k1]?.[k2] || { w: 0, d: 0, l: 0 };
             const bg = c.w > c.l ? 'bg-emerald-500/15 text-emerald-300' : (c.l > c.w ? 'bg-rose-500/15 text-rose-300' : 'bg-slate-900 text-slate-300');
             html += `<td onclick="jumpToComparator('${escapeHtml(k1)}', '${escapeHtml(k2)}')" class="matrix-cell p-2.5 border border-slate-800/60 font-mono cursor-pointer ${bg}">${c.w}-${c.d}-${c.l}</td>`;
@@ -1585,15 +1672,11 @@
     }
 
     function populateSelects() {
-      const prevP1 = compP1Select.value;
-      const prevP2 = compP2Select.value;
       const opts = state.roster.map(u => `<option value="${escapeHtml(u.toLowerCase())}">${escapeHtml(u)}</option>`).join('');
       compP1Select.innerHTML = opts;
       compP2Select.innerHTML = opts;
-      if (prevP1) compP1Select.value = prevP1;
-      if (prevP2) compP2Select.value = prevP2;
-      else if (state.roster.length > 1) compP2Select.selectedIndex = 1;
-      gamesPlayerFilter.innerHTML = `<option value="all">All Group Players</option>${opts}`;
+      if (state.roster.length > 1) compP2Select.selectedIndex = 1;
+      gamesPlayerFilter.innerHTML = `<option value="all">Të gjithë lojtarët</option>${opts}`;
     }
 
     function jumpToComparator(p1, p2) {
@@ -1610,58 +1693,28 @@
       const p2 = compP2Select.value;
       const box = document.getElementById('comparatorContent');
       if (!p1 || !p2 || p1 === p2) {
-        box.innerHTML = '<div class="text-sm text-slate-400">Select two different group players to compare head-to-head.</div>';
+        box.innerHTML = '<div class="text-sm text-slate-400">Zgjidh dy lojtarë të ndryshëm.</div>';
         return;
       }
       const cell = state.h2hMatrix[p1]?.[p2] || { w: 0, d: 0, l: 0, games: [] };
-      const pts1 = cell.w + cell.d * 0.5;
-      const pts2 = cell.l + cell.d * 0.5;
       const d1 = state.players[p1]?.displayName || p1;
       const d2 = state.players[p2]?.displayName || p2;
-
       box.innerHTML = `
         <div class="grid grid-cols-3 items-center gap-4 bg-slate-950/80 border border-slate-800 rounded-2xl p-5 text-center">
           <div>
             <div class="text-lg font-extrabold text-white">${escapeHtml(d1)}</div>
-            <div class="text-3xl font-black text-emerald-400 mt-1 tabular-nums">${pts1}</div>
-            <div class="text-xs text-slate-400 mt-1">Wins: ${cell.w}</div>
+            <div class="text-3xl font-black text-emerald-400 mt-1 tabular-nums">${cell.w}</div>
+            <div class="text-xs text-slate-400 mt-1">Fitore</div>
           </div>
           <div>
-            <div class="text-xs uppercase tracking-wider text-slate-500">Head-to-Head Score</div>
-            <div class="text-sm font-semibold text-slate-300 mt-1 tabular-nums">${cell.games.length} Games · ${cell.d} Draws</div>
+            <div class="text-xs uppercase tracking-wider text-slate-500">H2H</div>
+            <div class="text-sm font-semibold text-slate-300 mt-1 tabular-nums">${formatMatchupCount(cell.games.length)}</div>
+            <div class="text-xs text-slate-500 mt-0.5">${cell.d} barazime</div>
           </div>
           <div>
             <div class="text-lg font-extrabold text-white">${escapeHtml(d2)}</div>
-            <div class="text-3xl font-black text-sky-400 mt-1 tabular-nums">${pts2}</div>
-            <div class="text-xs text-slate-400 mt-1">Wins: ${cell.l}</div>
-          </div>
-        </div>
-      `;
-    }
-
-    function renderGameCard(g, perspectiveKey = null) {
-      const dateStr = g.end_time ? new Date(g.end_time * 1000).toLocaleString() : 'Unknown date';
-      const wName = state.players[g.white]?.displayName || g.white;
-      const bName = state.players[g.black]?.displayName || g.black;
-      let badge = `<span class="text-[11px] font-semibold text-slate-400">${escapeHtml((g.time_class || 'game').toUpperCase())}</span>`;
-      if (perspectiveKey) {
-        const res = g.white === perspectiveKey ? g.whiteResult : g.blackResult;
-        if (res === 'w') badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-500/20 text-emerald-300">WIN</span>';
-        else if (res === 'd') badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-slate-700 text-slate-200">DRAW</span>';
-        else badge = '<span class="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-500/20 text-rose-300">LOSS</span>';
-      }
-      return `
-        <div class="flex flex-wrap items-center justify-between gap-2 px-3.5 py-2.5 rounded-xl bg-slate-950/90 border border-slate-800 text-xs">
-          <div class="flex items-center gap-2">
-            ${badge}
-            <span class="font-semibold text-white">${escapeHtml(wName)}</span>
-            <span class="text-slate-500">vs</span>
-            <span class="font-semibold text-white">${escapeHtml(bName)}</span>
-            <span class="text-slate-500 hidden sm:inline">· ${escapeHtml(formatTermination(g.whiteResult === 'w' ? g.whiteOutcome : g.blackOutcome))}</span>
-          </div>
-          <div class="flex items-center gap-3">
-            <span class="text-slate-400">${escapeHtml(dateStr)}</span>
-            ${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-semibold">View</a>` : ''}
+            <div class="text-3xl font-black text-sky-400 mt-1 tabular-nums">${cell.l}</div>
+            <div class="text-xs text-slate-400 mt-1">Fitore</div>
           </div>
         </div>
       `;
@@ -1675,27 +1728,22 @@
         if (modeFilter && modeFilter !== 'all' && g.time_class !== modeFilter) return false;
         return true;
       });
-      document.getElementById('gamesFeedSubtitle').textContent = `Showing ${filtered.length} of ${state.filteredGames.length} head-to-head games in selected period.`;
+      document.getElementById('gamesFeedSubtitle').textContent = `Duke shfaqur ${filtered.length} nga ${state.filteredGames.length} lojëra.`;
       document.getElementById('gamesList').innerHTML = filtered.length
-        ? filtered.slice(0, 120).map(g => renderGameCard(g, playerFilter !== 'all' ? playerFilter : null)).join('')
-        : '<div class="text-sm text-slate-400 py-4">No head-to-head games match this filter.</div>';
+        ? filtered.slice(0, 100).map(g => renderKampionatiGameCard(g, playerFilter !== 'all' ? playerFilter : null)).join('')
+        : '<div class="text-sm text-slate-400 py-4">Nuk ka lojëra për këtë filtër.</div>';
     }
 
     function openPeriodGamesModal(playerKey, periodLabel) {
-      let cutoff;
-      if (periodLabel === 'KAMPIONATI') {
-        cutoff = getKampionatiStartSec();
-      } else {
-        const secondsMap = { 'Last 24 Hours': 86400, 'Last 7 Days': 7 * 86400, 'Last 30 Days': 30 * 86400 };
-        cutoff = Math.floor(Date.now() / 1000) - (secondsMap[periodLabel] || 30 * 86400);
-      }
+      const secondsMap = { '24 orët e fundit': 86400, '7 ditët e fundit': 7 * 86400, '30 ditët e fundit': 30 * 86400 };
+      const cutoff = Math.floor(Date.now() / 1000) - (secondsMap[periodLabel] || 30 * 86400);
       const games = state.allGroupGames.filter(g => (g.end_time || 0) >= cutoff && (g.white === playerKey || g.black === playerKey));
       const displayName = state.players[playerKey]?.displayName || playerKey;
       document.getElementById('modalTitle').textContent = `${displayName} — ${periodLabel}`;
-      document.getElementById('modalSubtitle').textContent = `${games.length} head-to-head group game(s) in this window.`;
+      document.getElementById('modalSubtitle').textContent = `${games.length} lojëra`;
       document.getElementById('modalGamesList').innerHTML = games.length
-        ? games.map(g => renderGameCard(g, playerKey)).join('')
-        : '<div class="text-sm text-slate-400 py-4 text-center">No group games played in this window.</div>';
+        ? games.map(g => renderKampionatiGameCard(g, playerKey)).join('')
+        : '<div class="text-sm text-slate-400 py-4 text-center">Nuk ka lojëra.</div>';
       periodGamesModal.classList.remove('hidden');
     }
 
@@ -1706,7 +1754,7 @@
         const active = t === tabName;
         if (t === 'kampionati') {
           btn.className = active
-            ? 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-amber-400 text-slate-950 cursor-pointer'
+            ? 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-bold bg-amber-400 text-slate-950 cursor-pointer shadow-lg shadow-amber-950/30'
             : 'tab-btn px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-slate-900 text-amber-300 border border-amber-500/30 hover:border-amber-400 cursor-pointer';
         } else {
           btn.className = active
@@ -1719,23 +1767,11 @@
       });
     }
 
-    // Keep every slider value selectable in the preset control too.
-    for (let month = 1; month <= 60; month++) {
-      if (!monthsSelect.querySelector(`option[value="${month}"]`)) {
-        const option = document.createElement('option');
-        option.value = String(month);
-        option.textContent = `${month} ${month === 1 ? 'month' : 'months'}`;
-        monthsSelect.insertBefore(option, monthsSelect.querySelector('option[value="all"]'));
-      }
-    }
-
     function updateArchiveRangeLabel() {
       const value = monthsSelect.value;
-      const label = value === 'all' ? 'All time' : `${value} ${Number(value) === 1 ? 'month' : 'months'}`;
+      const label = value === 'all' ? 'Të gjitha' : `${value} muaj`;
       archiveRangeLabel.textContent = label;
       menuArchiveLabel.textContent = label;
-      archiveRangeSlider.disabled = value === 'all';
-      menuArchiveSlider.disabled = value === 'all';
       if (value !== 'all') {
         const months = String(Math.min(60, Math.max(1, Number(value) || 1)));
         archiveRangeSlider.value = months;
@@ -1743,7 +1779,6 @@
       }
     }
 
-    // --- Event Listeners ---
     const mobileMenu = document.getElementById('mobileMenu');
     const mobileMenuBackdrop = document.getElementById('mobileMenuBackdrop');
     const mobileMenuBtn = document.getElementById('mobileMenuBtn');
@@ -1754,26 +1789,26 @@
       mobileMenuBtn.setAttribute('aria-expanded', String(open));
       mobileMenuBtn.innerHTML = open ? '<i class="fa-solid fa-xmark text-lg"></i>' : '<i class="fa-solid fa-bars text-lg"></i>';
     }
+
     mobileMenuBtn.addEventListener('click', () => setMobileMenu(!document.body.classList.contains('menu-open')));
-    function showHomePage() {
-      setMobileMenu(false);
-      document.body.classList.remove('mobile-section-view');
-      exitKampionatiStandalone();
-    }
-    document.getElementById('brandHomeBtn').addEventListener('click', showHomePage);
-    document.querySelector('[data-menu-home]').addEventListener('click', showHomePage);
     document.getElementById('closeMobileMenu').addEventListener('click', () => setMobileMenu(false));
     mobileMenuBackdrop.addEventListener('click', () => setMobileMenu(false));
+
+    document.getElementById('brandHomeBtn').addEventListener('click', () => {
+      document.body.classList.remove('mobile-section-view');
+      exitKampionatiStandalone();
+    });
+    document.querySelector('[data-menu-home]').addEventListener('click', () => {
+      setMobileMenu(false);
+      document.body.classList.remove('mobile-section-view');
+      switchTab('kampionati');
+    });
+
     document.querySelectorAll('[data-menu-tab]').forEach(btn => btn.addEventListener('click', () => {
       const selectedTab = btn.dataset.menuTab;
       document.body.classList.remove('kampionati-standalone');
       switchTab(selectedTab);
       document.body.classList.add('mobile-section-view');
-      document.querySelectorAll('[data-menu-tab], [data-menu-home]').forEach(item => {
-        item.classList.toggle('!border-emerald-400', item === btn);
-        item.classList.toggle('!bg-emerald-500/15', item === btn);
-        item.classList.toggle('!text-emerald-300', item === btn);
-      });
       setMobileMenu(false);
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }));
@@ -1782,64 +1817,36 @@
       switchTab('kampionati');
       document.getElementById('tab-kampionati').scrollIntoView({ behavior: 'smooth', block: 'start' });
     });
-    document.getElementById('kampionatiOpenTabBtn').addEventListener('click', openKampionatiInNewTab);
     document.getElementById('kampionatiShareBtn').addEventListener('click', copyShareLink);
     document.getElementById('kampionatiBackHomeBtn').addEventListener('click', exitKampionatiStandalone);
+    togglePendingBtn.addEventListener('click', () => {
+      state.showPendingMatchups = !state.showPendingMatchups;
+      renderKampionati();
+    });
+    toggleGamesBtn.addEventListener('click', () => {
+      state.showKampionatiGames = !state.showKampionatiGames;
+      renderKampionati();
+    });
+    document.getElementById('closeKpModalBtn').addEventListener('click', closeKampionatiPlayerModal);
+    kampionatiPlayerModal.addEventListener('click', (e) => {
+      if (e.target === kampionatiPlayerModal) closeKampionatiPlayerModal();
+    });
 
-    menuArchiveSlider.addEventListener('input', () => {
-      monthsSelect.value = menuArchiveSlider.value;
-      updateArchiveRangeLabel();
+    document.getElementById('closeModalBtn').addEventListener('click', () => periodGamesModal.classList.add('hidden'));
+    periodGamesModal.addEventListener('click', (e) => {
+      if (e.target === periodGamesModal) periodGamesModal.classList.add('hidden');
     });
-    menuArchiveSlider.addEventListener('change', () => {
-      state.autoExpandedArchive = false;
-      scanAllPlayers();
-    });
-    document.getElementById('menuScanBtn').addEventListener('click', () => {
-      setMobileMenu(false);
-      state.autoExpandedArchive = false;
-      scanAllPlayers();
-    });
-    document.addEventListener('keydown', e => { if (e.key === 'Escape') setMobileMenu(false); });
 
-    headerRefreshBtn.addEventListener('click', () => {
-      state.autoExpandedArchive = false;
-      scanAllPlayers();
-    });
-    monthsSelect.addEventListener('change', () => {
-      updateArchiveRangeLabel();
-      state.autoExpandedArchive = false;
-      scanAllPlayers();
-    });
-    archiveRangeSlider.addEventListener('input', () => {
-      monthsSelect.value = archiveRangeSlider.value;
-      updateArchiveRangeLabel();
-    });
-    archiveRangeSlider.addEventListener('change', () => {
-      state.autoExpandedArchive = false;
-      scanAllPlayers();
-    });
+    headerRefreshBtn.addEventListener('click', scanAllPlayers);
+    document.getElementById('menuScanBtn').addEventListener('click', () => { setMobileMenu(false); scanAllPlayers(); });
+    menuArchiveSlider.addEventListener('input', () => { monthsSelect.value = menuArchiveSlider.value; updateArchiveRangeLabel(); });
+    archiveRangeSlider.addEventListener('input', () => { monthsSelect.value = archiveRangeSlider.value; updateArchiveRangeLabel(); });
+    monthsSelect.addEventListener('change', () => { updateArchiveRangeLabel(); scanAllPlayers(); });
     periodSelect.addEventListener('change', () => setRangeMode(periodSelect.value));
-    specificDayInput.addEventListener('change', (e) => {
-      state.specificDay = e.target.value;
-      state.autoExpandedArchive = false;
-      ensureArchiveCoverageForRange();
-      recomputeLeague();
-      renderAllViews();
-    });
-    specificWeekInput.addEventListener('change', (e) => {
-      state.specificWeek = e.target.value;
-      state.autoExpandedArchive = false;
-      ensureArchiveCoverageForRange();
-      recomputeLeague();
-      renderAllViews();
-    });
-    specificMonthInput.addEventListener('change', (e) => {
-      state.specificMonth = e.target.value;
-      state.autoExpandedArchive = false;
-      ensureArchiveCoverageForRange();
-      recomputeLeague();
-      renderAllViews();
-    });
+    specificDayInput.addEventListener('change', (e) => { state.specificDay = e.target.value; recomputeLeague(); renderAllViews(); });
+    specificWeekInput.addEventListener('change', (e) => { state.specificWeek = e.target.value; recomputeLeague(); renderAllViews(); });
+    specificMonthInput.addEventListener('change', (e) => { state.specificMonth = e.target.value; recomputeLeague(); renderAllViews(); });
+
     document.querySelectorAll('.tab-btn').forEach(btn => {
       btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
     });
@@ -1847,30 +1854,28 @@
     compP2Select.addEventListener('change', renderComparator);
     gamesPlayerFilter.addEventListener('change', renderGamesFeed);
     gamesModeFilter.addEventListener('change', renderGamesFeed);
-    document.getElementById('closeModalBtn').addEventListener('click', () => periodGamesModal.classList.add('hidden'));
-    periodGamesModal.addEventListener('click', (e) => {
-      if (e.target === periodGamesModal) periodGamesModal.classList.add('hidden');
+
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape') {
+        setMobileMenu(false);
+        closeKampionatiPlayerModal();
+        periodGamesModal.classList.add('hidden');
+      }
     });
 
-    // Initial synchronous boot
+    state.allGroupGames = buildOfflineSampleGames();
     updateArchiveRangeLabel();
     renderRosterChips();
     populateSelects();
     recomputeLeague();
     renderAllViews();
+    switchTab('kampionati');
 
     if (isKampionatiStandaloneUrl()) {
       enterKampionatiStandalone();
     }
 
-    // Safe async scan
-    try {
-      scanAllPlayers().catch(err => {
-        appendLog(`Startup scan error: ${err.message}`);
-      });
-    } catch (err) {
-      appendLog(`Startup error: ${err.message}`);
-    }
+    scanAllPlayers().catch(() => {});
   </script>
 </body>
 </html>
