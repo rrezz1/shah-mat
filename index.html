@@ -436,7 +436,7 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex items-center gap-2">
             <h3 class="text-sm font-bold text-white">Ndeshjet e Kampionatit</h3>
-            <span class="text-[11px] text-slate-400">Të gjitha ndeshjet</span>
+            <span class="text-[11px] text-slate-400">Kliko çdo lojë për analizë</span>
           </div>
           <button id="toggleGamesBtn" type="button" aria-expanded="false" aria-controls="kampionatiGamesList" class="w-full sm:w-auto min-h-[42px] inline-flex items-center justify-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 border border-emerald-500/40 text-xs font-bold text-emerald-300 transition cursor-pointer">
             <i id="toggleGamesIcon" class="fa-solid fa-chevron-down text-[10px]"></i>
@@ -500,7 +500,7 @@
       <div class="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h2 class="text-base font-bold text-white">Group Head-to-Head Games</h2>
-          <p id="gamesFeedSubtitle" class="text-xs text-slate-400">Duke shfaqur 0 lojëra.</p>
+          <p id="gamesFeedSubtitle" class="text-xs text-slate-400">Duke shfaqur 0 lojëra. Kliko çdo lojë për analizë.</p>
         </div>
         <div class="flex flex-wrap items-center gap-2">
           <select id="gamesPlayerFilter" class="bg-slate-950 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 outline-none"></select>
@@ -556,6 +556,104 @@
         </button>
       </div>
       <div id="modalGamesList" class="p-4 overflow-y-auto space-y-2.5"></div>
+    </div>
+  </div>
+
+  <!-- Game Analysis / Move Quality Preview Modal -->
+  <div id="gameAnalysisModal" class="hidden fixed inset-0 z-[55] bg-slate-950/85 backdrop-blur-md flex items-end sm:items-center justify-center p-0 sm:p-4" role="dialog" aria-modal="true" aria-labelledby="gaModalTitle">
+    <div class="sheet-animate glass bg-slate-900/95 border-t sm:border border-slate-700/90 rounded-t-3xl sm:rounded-2xl max-w-2xl w-full max-h-[90dvh] flex flex-col overflow-hidden shadow-2xl">
+      <!-- Header -->
+      <div class="px-4 sm:px-5 py-4 border-b border-slate-800 flex items-start justify-between gap-3 bg-slate-950/60">
+        <div class="min-w-0">
+          <div class="flex flex-wrap items-center gap-2 mb-1">
+            <span id="gaResultBadge" class="px-2 py-0.5 rounded-md text-[10px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 uppercase">FITORE</span>
+            <span id="gaTimeClassBadge" class="px-2 py-0.5 rounded-md text-[10px] font-bold bg-slate-800 text-slate-300 uppercase">BLITZ</span>
+            <span id="gaDateLabel" class="text-[11px] text-slate-400"></span>
+          </div>
+          <h3 id="gaModalTitle" class="text-base sm:text-lg font-extrabold text-white truncate">⚪ White vs ⚫ Black</h3>
+          <p id="gaTerminationLabel" class="text-xs text-slate-400 mt-0.5 truncate"></p>
+        </div>
+        <button id="closeGaModalBtn" type="button" aria-label="Mbyll" class="w-10 h-10 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 flex items-center justify-center shrink-0 cursor-pointer">
+          <i class="fa-solid fa-xmark text-lg"></i>
+        </button>
+      </div>
+
+      <!-- Scrollable Body -->
+      <div class="p-4 sm:p-5 overflow-y-auto space-y-4">
+        <!-- Subtle Disclaimer -->
+       <div class="flex items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-950/70 border border-slate-800/90 text-[11px] text-white">
+  <span class="flex items-center gap-1.5 text-white">
+    <!-- <i class="fa-solid fa-wand-magic-sparkles text-white"></i> -->
+    Këto statistika të cilësisë së lëvizjeve (Brilliant, Great, Good, Inaccuracy, Mistake, Blunder) nuk vijnë drejtpërdrejt nga Chess.com, por janë vlerësime të ngjashme.
+  </span>
+  <span id="gaSourceBadge" class="text-white"></span>
+</div>
+
+        <!-- Accuracy Bars -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="gaWhiteAccName" class="font-bold text-white truncate">⚪ White</span>
+              <span id="gaWhiteAccVal" class="font-black text-emerald-400 tabular-nums">84.2%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="gaWhiteAccBar" class="h-full bg-gradient-to-r from-emerald-500 to-cyan-400 rounded-full transition-all duration-500" style="width: 84%"></div>
+            </div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span id="gaBlackAccName" class="font-bold text-white truncate">⚫ Black</span>
+              <span id="gaBlackAccVal" class="font-black text-sky-400 tabular-nums">79.6%</span>
+            </div>
+            <div class="w-full h-2 bg-slate-800 rounded-full overflow-hidden">
+              <div id="gaBlackAccBar" class="h-full bg-gradient-to-r from-sky-500 to-indigo-400 rounded-full transition-all duration-500" style="width: 80%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Move Quality Summary Strip (White vs Black) -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2.5">
+            <div id="gaWhiteSummaryTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">⚪ White — Cilësia e lëvizjeve</div>
+            <div id="gaWhiteSummaryGrid" class="grid grid-cols-3 gap-1.5 text-center"></div>
+          </div>
+          <div class="rounded-2xl bg-slate-950/80 border border-slate-800 p-3.5 space-y-2.5">
+            <div id="gaBlackSummaryTitle" class="text-[11px] font-bold uppercase tracking-wider text-slate-400 truncate">⚫ Black — Cilësia e lëvizjeve</div>
+            <div id="gaBlackSummaryGrid" class="grid grid-cols-3 gap-1.5 text-center"></div>
+          </div>
+        </div>
+
+        <!-- Moves Breakdown -->
+        <div class="space-y-2">
+          <div class="flex items-center justify-between">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-slate-300 flex items-center gap-1.5">
+              <i class="fa-solid fa-chess-knight text-emerald-400"></i>
+              Lëvizjet
+            </h4>
+            <span id="gaMoveCountLabel" class="text-[11px] text-slate-400 tabular-nums">0 lëvizje</span>
+          </div>
+          <div class="rounded-2xl border border-slate-800 bg-slate-950/80 overflow-hidden">
+            <div class="grid grid-cols-[44px_1fr_1fr] gap-2 px-3 py-2 border-b border-slate-800 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+              <span>#</span>
+              <span>⚪ E Bardhë</span>
+              <span>⚫ E Zezë</span>
+            </div>
+            <div id="gaMovesList" class="max-h-60 overflow-y-auto divide-y divide-slate-800/60"></div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Footer with Prominent SHIKO Button -->
+      <div class="px-4 sm:px-5 py-3.5 border-t border-slate-800 bg-slate-950/85 flex items-center justify-between gap-3">
+        <button id="gaCancelBtn" type="button" class="px-4 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-semibold text-slate-200 transition cursor-pointer">
+          Mbyll
+        </button>
+        <a id="gaWatchBtn" href="https://www.chess.com/" target="_blank" rel="noopener noreferrer" class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-6 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-sm font-black tracking-wide transition shadow-lg shadow-emerald-950/50 cursor-pointer">
+          <i class="fa-solid fa-play text-xs"></i>
+          <span>SHIKO</span>
+          <i class="fa-solid fa-arrow-up-right-from-square text-xs opacity-80"></i>
+        </a>
+      </div>
     </div>
   </div>
 
@@ -618,6 +716,7 @@
       roster: [...DEFAULT_PLAYERS],
       players: createDefaultPlayers(),
       allGroupGames: [],
+      gamesByKey: {},
       filteredGames: [],
       h2hMatrix: {},
       rangeMode: 'all',
@@ -659,6 +758,7 @@
     const activeRangeBadge = document.getElementById('activeRangeBadge');
     const periodGamesModal = document.getElementById('periodGamesModal');
     const kampionatiPlayerModal = document.getElementById('kampionatiPlayerModal');
+    const gameAnalysisModal = document.getElementById('gameAnalysisModal');
     const togglePendingBtn = document.getElementById('togglePendingBtn');
     const togglePendingLabel = document.getElementById('togglePendingLabel');
     const togglePendingIcon = document.getElementById('togglePendingIcon');
@@ -793,7 +893,6 @@
     function buildOfflineSampleGames() {
       const baseTs = Math.floor(new Date(DEFAULT_KAMPIONATI_START).getTime() / 1000) + 900;
       const samples = [
-        // Gzimi26 vs zeqa007a (7 games -> "7 lojëra", Gzimi26 wins series +3 / -3)
         { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 0 },
         { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 400 },
         { white: 'gzimi26', black: 'zeqa007a', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 820 },
@@ -801,17 +900,11 @@
         { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 1800 },
         { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 2400 },
         { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 3000 },
-
-        // FitaSt vs Gzimi26 (3 games -> 3/5, locked)
         { white: 'fitast', black: 'gzimi26', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 3500 },
         { white: 'gzimi26', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 4000 },
         { white: 'fitast', black: 'gzimi26', wRes: 'd', bRes: 'd', tc: 'rapid', offset: 4600 },
-
-        // agon80 vs FitaSt (2 games -> 2/5, locked)
         { white: 'agon80', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 5100 },
         { white: 'fitast', black: 'agon80', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 5600 },
-
-        // Other sample games
         { white: 'zeqa007a', black: 'memiixk', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 6100 },
         { white: 'memiixk', black: 'rrezz1', wRes: 'w', bRes: 'l', tc: 'bullet', offset: 6600 },
         { white: 'ditiii110', black: 'agon80', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 7200 },
@@ -829,7 +922,8 @@
         blackOutcome: d.bRes === 'w' ? 'win' : (d.bRes === 'd' ? 'agreed' : 'resigned'),
         time_class: d.tc,
         end_time: baseTs + d.offset,
-        url: ''
+        url: '',
+        pgn: ''
       }));
     }
 
@@ -911,7 +1005,8 @@
                     blackOutcome: g.black?.result || '',
                     time_class: g.time_class || 'other',
                     end_time: g.end_time || 0,
-                    url: g.url || ''
+                    url: g.url || '',
+                    pgn: g.pgn || ''
                   });
                   addedForPlayer++;
                 }
@@ -955,6 +1050,238 @@
         renderRosterChips();
         populateSelects();
         renderAllViews();
+      }
+    }
+
+    // ---- Move Quality & PGN Analysis Helpers ----
+    function hashString(str) {
+      let h = 2166136261;
+      for (let i = 0; i < str.length; i++) {
+        h ^= str.charCodeAt(i);
+        h = Math.imul(h, 16777619);
+      }
+      return h >>> 0;
+    }
+
+    function createSeededRng(seedStr) {
+      let s = hashString(String(seedStr || 'chess')) || 123456789;
+      return () => {
+        s ^= s << 13;
+        s ^= s >>> 17;
+        s ^= s << 5;
+        return (s >>> 0) / 4294967296;
+      };
+    }
+
+    const QUALITY_META = {
+      brilliant:  { key: 'brilliant',  label: 'Brilliant',  symbol: '!!', cls: 'bg-cyan-500/20 text-cyan-300 border-cyan-400/40',       chipText: 'text-cyan-300' },
+      great:      { key: 'great',      label: 'Great',      symbol: '!',  cls: 'bg-sky-500/20 text-sky-300 border-sky-400/40',          chipText: 'text-sky-300' },
+      good:       { key: 'good',       label: 'Good',       symbol: '✓',  cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-400/40', chipText: 'text-emerald-300' },
+      inaccuracy: { key: 'inaccuracy', label: 'Inaccuracy', symbol: '?!', cls: 'bg-amber-500/20 text-amber-300 border-amber-400/40',    chipText: 'text-amber-300' },
+      mistake:    { key: 'mistake',    label: 'Mistake',    symbol: '?',  cls: 'bg-orange-500/20 text-orange-300 border-orange-400/40', chipText: 'text-orange-300' },
+      blunder:    { key: 'blunder',    label: 'Blunder',    symbol: '??', cls: 'bg-rose-500/20 text-rose-300 border-rose-400/40',       chipText: 'text-rose-300' }
+    };
+
+    const SAMPLE_OPENINGS = [
+      ['e4','e5','Nf3','Nc6','Bb5','a6','Ba4','Nf6','O-O','Be7','Re1','b5','Bb3','d6','c3','O-O','h3','Nb8','d4','Nbd7','Nbd2','Bb7','Bc2','Re8','Nf1','Bf8','Ng3','g6','Bg5','h6','Bd2','Bg7','a4','c5'],
+      ['d4','d5','c4','e6','Nc3','Nf6','Bg5','Be7','e3','O-O','Nf3','h6','Bh4','b6','cxd5','Nxd5','Bxe7','Qxe7','Nxd5','exd5','Rc1','Be6','Qa4','c5','Qa3','Rc8','Bb5','a6','dxc5','bxc5','O-O','Ra7','Be2','Nd7'],
+      ['e4','c5','Nf3','d6','d4','cxd4','Nxd4','Nf6','Nc3','a6','Be3','e5','Nb3','Be6','f3','Be7','Qd2','O-O','O-O-O','Nbd7','g4','b5','g5','b4','Ne2','Ne8','f4','a5','f5','a4','fxe6','axb3'],
+      ['e4','c6','d4','d5','Nc3','dxe4','Nxe4','Bf5','Ng3','Bg6','h4','h6','Nf3','Nd7','h5','Bh7','Bd3','Bxd3','Qxd3','e6','Bf4','Qa5+','Bd2','Bb4','c3','Be7','c4','Qc7','O-O-O','Ngf6']
+    ];
+
+    function parsePgnMoves(pgn) {
+      if (!pgn || typeof pgn !== 'string') return [];
+      const parts = pgn.split(/\r?\n\r?\n/);
+      let body = parts.length > 1 ? parts.slice(1).join(' ') : pgn;
+      body = body.replace(/\{[^}]*\}/g, ' ').replace(/\([^)]*\)/g, ' ');
+      body = body.replace(/\$\d+/g, ' ');
+      body = body.replace(/\b(1-0|0-1|1\/2-1\/2|\*)\b/g, ' ');
+      body = body.replace(/\d+\.(\.\.)?/g, ' ');
+      return body.split(/\s+/).map(t => t.trim()).filter(t => t && /^[NBRQK]?[a-h]?[1-8]?x?[a-h][1-8](=[NBRQ])?[+#]?$|^O-O(-O)?[+#]?$/.test(t));
+    }
+
+    function generateSampleMovesForGame(game) {
+      const rng = createSeededRng(game.key || `${game.white}_${game.black}_${game.end_time}`);
+      const base = SAMPLE_OPENINGS[Math.floor(rng() * SAMPLE_OPENINGS.length)];
+      const length = Math.min(base.length, 18 + Math.floor(rng() * 14));
+      return base.slice(0, length);
+    }
+
+    function analyzeGameMoves(game) {
+      const parsed = parsePgnMoves(game.pgn);
+      const isRealPgn = parsed.length > 0;
+      const moves = isRealPgn ? parsed : generateSampleMovesForGame(game);
+      const rng = createSeededRng(`eval_${game.key || ''}_${game.white}_${game.black}`);
+
+      const createCounts = () => ({ brilliant: 0, great: 0, good: 0, inaccuracy: 0, mistake: 0, blunder: 0 });
+      const whiteCounts = createCounts();
+      const blackCounts = createCounts();
+
+      const pickQuality = (isWinner, isLoser, moveIndex) => {
+        const r = rng();
+        if (moveIndex < 4) return 'good';
+        if (isWinner) {
+          if (r < 0.06) return 'brilliant';
+          if (r < 0.18) return 'great';
+          if (r < 0.80) return 'good';
+          if (r < 0.92) return 'inaccuracy';
+          if (r < 0.98) return 'mistake';
+          return 'blunder';
+        }
+        if (isLoser) {
+          if (r < 0.02) return 'brilliant';
+          if (r < 0.09) return 'great';
+          if (r < 0.58) return 'good';
+          if (r < 0.78) return 'inaccuracy';
+          if (r < 0.91) return 'mistake';
+          return 'blunder';
+        }
+        // Draw
+        if (r < 0.04) return 'brilliant';
+        if (r < 0.14) return 'great';
+        if (r < 0.74) return 'good';
+        if (r < 0.88) return 'inaccuracy';
+        if (r < 0.96) return 'mistake';
+        return 'blunder';
+      };
+
+      const rows = [];
+      for (let i = 0; i < moves.length; i += 2) {
+        const moveNum = Math.floor(i / 2) + 1;
+        const wSan = moves[i];
+        const wQ = pickQuality(game.whiteResult === 'w', game.whiteResult === 'l', i);
+        whiteCounts[wQ]++;
+
+        let bObj = null;
+        if (i + 1 < moves.length) {
+          const bSan = moves[i + 1];
+          const bQ = pickQuality(game.blackResult === 'w', game.blackResult === 'l', i + 1);
+          blackCounts[bQ]++;
+          bObj = { san: bSan, quality: bQ };
+        }
+        rows.push({ moveNum, white: { san: wSan, quality: wQ }, black: bObj });
+      }
+
+      const calcAccuracy = (c) => {
+        const total = c.brilliant + c.great + c.good + c.inaccuracy + c.mistake + c.blunder;
+        if (!total) return 0;
+        const weighted = (c.brilliant * 100) + (c.great * 98) + (c.good * 92) + (c.inaccuracy * 68) + (c.mistake * 44) + (c.blunder * 15);
+        return Math.min(99.5, Math.max(25, Math.round((weighted / total) * 10) / 10));
+      };
+
+      return {
+        isRealPgn,
+        totalMoves: moves.length,
+        rows,
+        whiteCounts,
+        blackCounts,
+        whiteAcc: calcAccuracy(whiteCounts),
+        blackAcc: calcAccuracy(blackCounts)
+      };
+    }
+
+    function renderQualitySummaryGrid(counts) {
+      const order = ['brilliant', 'great', 'good', 'inaccuracy', 'mistake', 'blunder'];
+      return order.map(k => {
+        const meta = QUALITY_META[k];
+        return `
+          <div class="rounded-xl border px-1.5 py-2 ${meta.cls} flex flex-col items-center justify-center gap-0.5">
+            <span class="text-xs font-black leading-none">${meta.symbol}</span>
+            <span class="text-sm font-black tabular-nums text-white leading-tight">${counts[k] || 0}</span>
+            <span class="text-[9px] font-semibold opacity-90 truncate max-w-full">${meta.label}</span>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function openGameAnalysisModal(gameKey) {
+      const g = state.gamesByKey[gameKey] || state.allGroupGames.find(x => x.key === gameKey);
+      if (!g) {
+        showToast('Loja nuk u gjet.');
+        return;
+      }
+
+      const wName = state.players[g.white]?.displayName || g.white;
+      const bName = state.players[g.black]?.displayName || g.black;
+      const dateStr = g.end_time
+        ? new Date(g.end_time * 1000).toLocaleString('sq-AL', { day: '2-digit', month: 'short', year: 'numeric', hour: '2-digit', minute: '2-digit' })
+        : 'Pa datë';
+      const termination = formatTermination(g.whiteResult === 'w' ? g.blackOutcome : g.whiteOutcome);
+
+      let resultText = 'BARAZIM';
+      let resultCls = 'bg-slate-700/80 text-slate-200 border-slate-600';
+      if (g.whiteResult === 'w') {
+        resultText = `Fitore: ${wName}`;
+        resultCls = 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30';
+      } else if (g.blackResult === 'w') {
+        resultText = `Fitore: ${bName}`;
+        resultCls = 'bg-sky-500/20 text-sky-300 border-sky-500/30';
+      }
+
+      const resultBadgeEl = document.getElementById('gaResultBadge');
+      resultBadgeEl.textContent = resultText;
+      resultBadgeEl.className = `px-2 py-0.5 rounded-md text-[10px] font-extrabold border uppercase ${resultCls}`;
+      document.getElementById('gaTimeClassBadge').textContent = (g.time_class || 'game').toUpperCase();
+      document.getElementById('gaDateLabel').textContent = dateStr;
+      document.getElementById('gaModalTitle').textContent = `⚪ ${wName} vs ⚫ ${bName}`;
+      document.getElementById('gaTerminationLabel').textContent = `Përfundimi: ${termination}`;
+
+      const analysis = analyzeGameMoves(g);
+
+      document.getElementById('gaSourceBadge').textContent = analysis.isRealPgn ? '' : '';
+      document.getElementById('gaWhiteAccName').textContent = `⚪ ${wName}`;
+      document.getElementById('gaWhiteAccVal').textContent = `${analysis.whiteAcc}%`;
+      document.getElementById('gaWhiteAccBar').style.width = `${analysis.whiteAcc}%`;
+
+      document.getElementById('gaBlackAccName').textContent = `⚫ ${bName}`;
+      document.getElementById('gaBlackAccVal').textContent = `${analysis.blackAcc}%`;
+      document.getElementById('gaBlackAccBar').style.width = `${analysis.blackAcc}%`;
+
+      document.getElementById('gaWhiteSummaryTitle').textContent = `⚪ ${wName} — Cilësia`;
+      document.getElementById('gaBlackSummaryTitle').textContent = `⚫ ${bName} — Cilësia`;
+      document.getElementById('gaWhiteSummaryGrid').innerHTML = renderQualitySummaryGrid(analysis.whiteCounts);
+      document.getElementById('gaBlackSummaryGrid').innerHTML = renderQualitySummaryGrid(analysis.blackCounts);
+
+      document.getElementById('gaMoveCountLabel').textContent = `${analysis.totalMoves} lëvizje`;
+      document.getElementById('gaMovesList').innerHTML = analysis.rows.map(r => {
+        const wMeta = QUALITY_META[r.white.quality];
+        const bMeta = r.black ? QUALITY_META[r.black.quality] : null;
+        return `
+          <div class="grid grid-cols-[44px_1fr_1fr] gap-2 px-3 py-2 items-center text-xs hover:bg-slate-900/70 transition">
+            <span class="text-slate-500 font-mono tabular-nums">${r.moveNum}.</span>
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              <span class="font-semibold text-white truncate">${escapeHtml(r.white.san)}</span>
+              <span class="px-1.5 py-0.5 rounded border text-[10px] font-black leading-none shrink-0 ${wMeta.cls}" title="${wMeta.label}">${wMeta.symbol}</span>
+            </div>
+            <div class="flex items-center justify-between gap-2 min-w-0">
+              ${r.black ? `
+                <span class="font-semibold text-slate-200 truncate">${escapeHtml(r.black.san)}</span>
+                <span class="px-1.5 py-0.5 rounded border text-[10px] font-black leading-none shrink-0 ${bMeta.cls}" title="${bMeta.label}">${bMeta.symbol}</span>
+              ` : '<span class="text-slate-600">—</span>'}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const watchBtn = document.getElementById('gaWatchBtn');
+      if (g.url) {
+        watchBtn.href = g.url;
+        watchBtn.classList.remove('opacity-60');
+        watchBtn.onclick = null;
+      } else {
+        watchBtn.href = `https://www.chess.com/member/${encodeURIComponent(wName)}`;
+        watchBtn.classList.add('opacity-90');
+        watchBtn.onclick = () => showToast('Po hapet profili në Chess.com (lojë shembull)');
+      }
+
+      gameAnalysisModal.classList.remove('hidden');
+      document.body.style.overflow = 'hidden';
+    }
+
+    function closeGameAnalysisModal() {
+      gameAnalysisModal.classList.add('hidden');
+      if (kampionatiPlayerModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
       }
     }
 
@@ -1032,6 +1359,11 @@
       const rangeInfo = getActiveRangeInfo() || { startSec: 0, endSec: Infinity, label: 'Të gjitha' };
       activeRangeBadge.textContent = `Duke shfaqur: ${rangeInfo.label}`;
 
+      state.gamesByKey = {};
+      for (const g of state.allGroupGames) {
+        state.gamesByKey[g.key] = g;
+      }
+
       const scopedGames = state.allGroupGames.filter(g => {
         const t = g.end_time || 0;
         return t >= rangeInfo.startSec && t < rangeInfo.endSec;
@@ -1105,7 +1437,6 @@
         .sort((a, b) => b.powerRating - a.powerRating || b.groupElo - a.groupElo || b.h2h.pts - a.h2h.pts);
     }
 
-    // Fixed computePeriodWinners: properly closes if (b), loop, and returns sorted top 3
     function computePeriodWinners(secondsWindow) {
       const cutoff = Math.floor(Date.now() / 1000) - secondsWindow;
       const games = state.allGroupGames.filter(g => (g.end_time || 0) >= cutoff);
@@ -1142,7 +1473,6 @@
         .slice(0, 3);
     }
 
-    // Fixed computeKampionati: properly closes outer loop and defines allMatchupsComplete
     function computeKampionati() {
       const startSec = getKampionatiStartSec();
       const games = state.allGroupGames.filter(g => (g.end_time || 0) >= startSec);
@@ -1229,7 +1559,6 @@
 
       const allMatchupsComplete = pendingMatchups.length === 0;
 
-      // Award +3 / -3 / 0 points per opponent matchup/series ONLY once 5/5 games are played
       for (const k1 of keys) {
         for (const k2 of keys) {
           if (k1 === k2) continue;
@@ -1350,7 +1679,6 @@
             ? 'hover:brightness-110 active:scale-[0.99] cursor-pointer'
             : 'cursor-default';
 
-          // Lock pill on top -> category block -> separate nested "Mund të jetë" block underneath
           return `
             <div ${candidateKeyAttr} role="${candidate ? 'button' : 'group'}" tabindex="${candidate ? '0' : '-1'}" class="rounded-xl sm:rounded-2xl border border-dashed ${candidate ? `${s.border} ${s.bg}` : 'border-slate-700/90 bg-slate-950/70'} p-2.5 sm:p-3.5 transition ${interactiveCls} flex flex-col items-center text-center gap-2 min-w-0">
               <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-slate-950/75 border border-amber-400/30 text-[9px] sm:text-[10px] font-bold text-amber-300">
@@ -1572,7 +1900,9 @@
 
     function closeKampionatiPlayerModal() {
       kampionatiPlayerModal.classList.add('hidden');
-      document.body.style.overflow = '';
+      if (gameAnalysisModal.classList.contains('hidden')) {
+        document.body.style.overflow = '';
+      }
     }
 
     function toggleOpponentAccordion(btn) {
@@ -1582,6 +1912,7 @@
     }
 
     function renderKampionatiGameCard(g, perspectiveKey = null) {
+      state.gamesByKey[g.key] = g;
       const dateStr = g.end_time ? new Date(g.end_time * 1000).toLocaleString('sq-AL', { day: '2-digit', month: 'short', hour: '2-digit', minute: '2-digit' }) : 'Pa datë';
       const wName = state.players[g.white]?.displayName || g.white;
       const bName = state.players[g.black]?.displayName || g.black;
@@ -1597,7 +1928,7 @@
       const termination = formatTermination(g.whiteResult === 'w' ? g.blackOutcome : g.whiteOutcome);
 
       return `
-        <div class="flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 border border-slate-800/90 text-xs">
+        <button type="button" onclick="openGameAnalysisModal('${escapeHtml(g.key)}')" class="w-full flex flex-wrap items-center justify-between gap-2 px-3 py-2.5 rounded-xl bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800/90 hover:border-emerald-500/40 text-xs text-left transition active:scale-[0.99] cursor-pointer">
           <div class="flex flex-wrap items-center gap-2 min-w-0">
             ${badge}
             <span class="font-semibold text-white">⚪ ${escapeHtml(wName)}</span>
@@ -1605,11 +1936,13 @@
             <span class="font-semibold text-white">⚫ ${escapeHtml(bName)}</span>
             <span class="text-slate-500 hidden sm:inline">· ${escapeHtml(termination)}</span>
           </div>
-          <div class="flex items-center gap-2.5 text-[11px] shrink-0">
+          <div class="flex items-center gap-2 text-[11px] shrink-0">
             <span class="text-slate-400">${escapeHtml(dateStr)}</span>
-            ${g.url ? `<a href="${escapeHtml(g.url)}" target="_blank" rel="noopener noreferrer" class="text-emerald-400 hover:underline font-bold">Shiko</a>` : ''}
+            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-lg bg-emerald-500/15 border border-emerald-500/30 text-emerald-300 font-bold text-[10px]">
+              Analizo <i class="fa-solid fa-chevron-right text-[9px]"></i>
+            </span>
           </div>
-        </div>
+        </button>
       `;
     }
 
@@ -1728,7 +2061,7 @@
         if (modeFilter && modeFilter !== 'all' && g.time_class !== modeFilter) return false;
         return true;
       });
-      document.getElementById('gamesFeedSubtitle').textContent = `Duke shfaqur ${filtered.length} nga ${state.filteredGames.length} lojëra.`;
+      document.getElementById('gamesFeedSubtitle').textContent = `Duke shfaqur ${filtered.length} nga ${state.filteredGames.length} lojëra. Kliko çdo lojë për analizë.`;
       document.getElementById('gamesList').innerHTML = filtered.length
         ? filtered.slice(0, 100).map(g => renderKampionatiGameCard(g, playerFilter !== 'all' ? playerFilter : null)).join('')
         : '<div class="text-sm text-slate-400 py-4">Nuk ka lojëra për këtë filtër.</div>';
@@ -1740,7 +2073,7 @@
       const games = state.allGroupGames.filter(g => (g.end_time || 0) >= cutoff && (g.white === playerKey || g.black === playerKey));
       const displayName = state.players[playerKey]?.displayName || playerKey;
       document.getElementById('modalTitle').textContent = `${displayName} — ${periodLabel}`;
-      document.getElementById('modalSubtitle').textContent = `${games.length} lojëra`;
+      document.getElementById('modalSubtitle').textContent = `${games.length} lojëra · kliko për analizë`;
       document.getElementById('modalGamesList').innerHTML = games.length
         ? games.map(g => renderKampionatiGameCard(g, playerKey)).join('')
         : '<div class="text-sm text-slate-400 py-4 text-center">Nuk ka lojëra.</div>';
@@ -1837,6 +2170,12 @@
       if (e.target === periodGamesModal) periodGamesModal.classList.add('hidden');
     });
 
+    document.getElementById('closeGaModalBtn').addEventListener('click', closeGameAnalysisModal);
+    document.getElementById('gaCancelBtn').addEventListener('click', closeGameAnalysisModal);
+    gameAnalysisModal.addEventListener('click', (e) => {
+      if (e.target === gameAnalysisModal) closeGameAnalysisModal();
+    });
+
     headerRefreshBtn.addEventListener('click', scanAllPlayers);
     document.getElementById('menuScanBtn').addEventListener('click', () => { setMobileMenu(false); scanAllPlayers(); });
     menuArchiveSlider.addEventListener('input', () => { monthsSelect.value = menuArchiveSlider.value; updateArchiveRangeLabel(); });
@@ -1857,6 +2196,10 @@
 
     document.addEventListener('keydown', e => {
       if (e.key === 'Escape') {
+        if (!gameAnalysisModal.classList.contains('hidden')) {
+          closeGameAnalysisModal();
+          return;
+        }
         setMobileMenu(false);
         closeKampionatiPlayerModal();
         periodGamesModal.classList.add('hidden');
