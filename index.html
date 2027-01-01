@@ -332,7 +332,7 @@
             </span>
             <div>
               <h2 class="text-xl sm:text-2xl font-black tracking-tight text-white">KAMPIONATI</h2>
-              <p class="text-xs text-slate-400">Kliko lojtarin për historinë e plotë</p>
+              <p class="text-xs text-slate-400">Të dhënat janë fikse deri më 1 janar 2027 · kliko lojtarin për historinë</p>
             </div>
             <button id="kampionatiBackHomeBtn" type="button" class="hidden items-center gap-1.5 ml-auto sm:ml-2 px-3 py-1.5 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-700 text-xs font-semibold text-slate-200 cursor-pointer">
               <i class="fa-solid fa-arrow-left"></i> Kryefaqja
@@ -343,7 +343,7 @@
         <div class="flex flex-wrap items-center gap-2 w-full sm:w-auto">
           <div class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-amber-500/10 border border-amber-500/30 text-[11px] font-bold text-amber-300">
             <i class="fa-regular fa-clock"></i>
-            <span>Data 19, ora 20:00</span>
+            <span>Data 19, ora 20:00 · deri më 1 janar 2027</span>
           </div>
           <button id="kampionatiShareBtn" type="button" class="inline-flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-emerald-500/15 hover:bg-emerald-500/25 border border-emerald-500/40 text-xs font-semibold text-emerald-300 cursor-pointer">
             <i class="fa-solid fa-share-nodes"></i> Ndaj
@@ -358,7 +358,7 @@
           <ul class="list-disc pl-5 space-y-1 text-amber-100/95">
             <li>Pikët për çdo kundërshtar (<strong class="text-emerald-300">+3 pikë</strong> për fituesin e serisë, <strong class="text-rose-300">-3 pikë</strong> për humbësin, <strong class="text-slate-200">0 pikë</strong> në barazim) <strong>zhbllokohen vetëm kur të luhen 5/5 lojëra</strong> ndërmjet dy lojtarëve.</li>
             <li>Pikët totale lëvizin nga <strong>-18 pikë</strong> deri në <strong>+18 pikë</strong> (nga 6 kundërshtarë).</li>
-            <li>Gjithsej janë <strong>21 përballje</strong> dhe numërimi fillon nga <strong>data 19, ora 20:00</strong>.</li>
+            <li>Gjithsej janë <strong>21 përballje</strong>, duke filluar më <strong>19 dhjetor 2026, ora 20:00</strong>; këto të dhëna nuk përfshijnë lojëra pas <strong>1 janarit 2027</strong>.</li>
           </ul>
         </div>
       </div>
@@ -671,6 +671,7 @@
     const DEFAULT_PLAYERS = ['Gzimi26', 'zeqa007a', 'FitaSt', 'agon80', 'memiixk', 'ditiii110', 'rrezz1'];
     const FALLBACK_AVATAR = 'https://placehold.co/64x64/0f172a/34d399?text=Chess';
     const DEFAULT_KAMPIONATI_START = '2026-12-19T20:00';
+    const DEFAULT_KAMPIONATI_END = '2027-01-02T00:00';
     const KAMPIONATI_GAMES_STORAGE_KEY = 'shah-mat-kampionati-games-v1';
     const MIN_H2H_GAMES = 5;
 
@@ -717,6 +718,7 @@
       roster: [...DEFAULT_PLAYERS],
       players: createDefaultPlayers(),
       allGroupGames: [],
+      kampionatiGames: [],
       gamesByKey: {},
       filteredGames: [],
       h2hMatrix: {},
@@ -832,6 +834,15 @@
       return Math.floor(parsed.getTime() / 1000);
     }
 
+    function getKampionatiEndSec() {
+      return Math.floor(new Date(DEFAULT_KAMPIONATI_END).getTime() / 1000);
+    }
+
+    function isKampionatiSnapshotGame(game) {
+      return (game.end_time || 0) >= getKampionatiStartSec() &&
+        (game.end_time || 0) < getKampionatiEndSec();
+    }
+
     function loadCachedKampionatiGames() {
       try {
         const cached = JSON.parse(localStorage.getItem(KAMPIONATI_GAMES_STORAGE_KEY) || '[]');
@@ -841,7 +852,8 @@
           typeof game.key === 'string' &&
           typeof game.white === 'string' &&
           typeof game.black === 'string' &&
-          Number.isFinite(game.end_time)
+          Number.isFinite(game.end_time) &&
+          isKampionatiSnapshotGame(game)
         );
       } catch (err) {
         console.warn('KAMPIONATI games cache could not be loaded:', err);
@@ -853,7 +865,7 @@
       try {
         const tournamentGames = games.filter(game =>
           !game.key.startsWith('sample_') &&
-          (game.end_time || 0) >= getKampionatiStartSec()
+          isKampionatiSnapshotGame(game)
         );
         localStorage.setItem(KAMPIONATI_GAMES_STORAGE_KEY, JSON.stringify(tournamentGames));
       } catch (err) {
@@ -1038,7 +1050,10 @@
         allGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
         state.players = newPlayers;
         state.allGroupGames = allGames;
-        saveKampionatiGamesCache(allGames);
+        if (state.kampionatiGames.length === 0) {
+          state.kampionatiGames = allGames.filter(isKampionatiSnapshotGame);
+          saveKampionatiGamesCache(state.kampionatiGames);
+        }
 
         lastScanLabel.textContent = `Përditësuar ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
         scanStatusText.textContent = `Gati! U gjetën ${allGames.length} lojëra H2H.`;
@@ -1048,6 +1063,7 @@
         appendLog(`Gabim: ${err.message}`);
         if (state.allGroupGames.length === 0) {
           state.allGroupGames = loadCachedKampionatiGames();
+          state.kampionatiGames = state.allGroupGames;
         }
       } finally {
         state.isScanning = false;
@@ -1482,7 +1498,11 @@
 
     function computeKampionati() {
       const startSec = getKampionatiStartSec();
-      const games = state.allGroupGames.filter(g => (g.end_time || 0) >= startSec);
+      const endSec = getKampionatiEndSec();
+      const games = state.kampionatiGames.filter(g =>
+        (g.end_time || 0) >= startSec &&
+        (g.end_time || 0) < endSec
+      );
       const keys = state.roster.map(u => u.toLowerCase());
 
       const stats = {};
@@ -2215,6 +2235,7 @@
 
     const cachedKampionatiGames = loadCachedKampionatiGames();
     state.allGroupGames = cachedKampionatiGames;
+    state.kampionatiGames = cachedKampionatiGames;
     lastScanLabel.textContent = cachedKampionatiGames.length ? 'Të dhëna të ruajtura' : 'Nuk ka lojëra të ruajtura';
     updateArchiveRangeLabel();
     renderRosterChips();
