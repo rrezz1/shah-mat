@@ -671,6 +671,7 @@
     const DEFAULT_PLAYERS = ['Gzimi26', 'zeqa007a', 'FitaSt', 'agon80', 'memiixk', 'ditiii110', 'rrezz1'];
     const FALLBACK_AVATAR = 'https://placehold.co/64x64/0f172a/34d399?text=Chess';
     const DEFAULT_KAMPIONATI_START = '2026-12-19T20:00';
+    const KAMPIONATI_GAMES_STORAGE_KEY = 'shah-mat-kampionati-games-v1';
     const MIN_H2H_GAMES = 5;
 
     function formatKpPoints(pts) {
@@ -829,6 +830,35 @@
         return Math.floor(new Date(DEFAULT_KAMPIONATI_START).getTime() / 1000);
       }
       return Math.floor(parsed.getTime() / 1000);
+    }
+
+    function loadCachedKampionatiGames() {
+      try {
+        const cached = JSON.parse(localStorage.getItem(KAMPIONATI_GAMES_STORAGE_KEY) || '[]');
+        if (!Array.isArray(cached)) return [];
+        return cached.filter(game =>
+          game &&
+          typeof game.key === 'string' &&
+          typeof game.white === 'string' &&
+          typeof game.black === 'string' &&
+          Number.isFinite(game.end_time)
+        );
+      } catch (err) {
+        console.warn('KAMPIONATI games cache could not be loaded:', err);
+        return [];
+      }
+    }
+
+    function saveKampionatiGamesCache(games) {
+      try {
+        const tournamentGames = games.filter(game =>
+          !game.key.startsWith('sample_') &&
+          (game.end_time || 0) >= getKampionatiStartSec()
+        );
+        localStorage.setItem(KAMPIONATI_GAMES_STORAGE_KEY, JSON.stringify(tournamentGames));
+      } catch (err) {
+        appendLog(`Lojërat e Kampionatit nuk u ruajtën në këtë pajisje: ${err.message}`);
+      }
     }
 
     function appendLog(msg) {
@@ -1024,23 +1054,32 @@
           scanProgressBar.style.width = `${pct}%`;
         }
 
-        if (groupGames.length === 0) {
-          groupGames.push(...buildOfflineSampleGames());
+        const mergedGames = new Map(
+          state.allGroupGames
+            .filter(game => !game.key.startsWith('sample_'))
+            .map(game => [game.key, game])
+        );
+        for (const game of groupGames) mergedGames.set(game.key, game);
+        const allGames = [...mergedGames.values()];
+        if (allGames.length === 0) {
+          allGames.push(...buildOfflineSampleGames());
           appendLog('U ngarkuan lojërat shembull për preview.');
         }
 
-        groupGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
+        allGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
         state.players = newPlayers;
-        state.allGroupGames = groupGames;
+        state.allGroupGames = allGames;
+        saveKampionatiGamesCache(allGames);
 
         lastScanLabel.textContent = `Përditësuar ${new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' })}`;
-        scanStatusText.textContent = `Gati! U gjetën ${groupGames.length} lojëra H2H.`;
+        scanStatusText.textContent = `Gati! U gjetën ${allGames.length} lojëra H2H.`;
         scanPercentText.textContent = '100%';
         scanProgressBar.style.width = '100%';
       } catch (err) {
         appendLog(`Gabim: ${err.message}`);
         if (state.allGroupGames.length === 0) {
-          state.allGroupGames = buildOfflineSampleGames();
+          const cachedKampionatiGames = loadCachedKampionatiGames();
+          state.allGroupGames = cachedKampionatiGames.length ? cachedKampionatiGames : buildOfflineSampleGames();
         }
       } finally {
         state.isScanning = false;
@@ -2206,7 +2245,8 @@
       }
     });
 
-    state.allGroupGames = buildOfflineSampleGames();
+    const cachedKampionatiGames = loadCachedKampionatiGames();
+    state.allGroupGames = cachedKampionatiGames.length ? cachedKampionatiGames : buildOfflineSampleGames();
     updateArchiveRangeLabel();
     renderRosterChips();
     populateSelects();
