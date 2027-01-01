@@ -920,43 +920,6 @@
       }
     }
 
-    function buildOfflineSampleGames() {
-      const baseTs = Math.floor(new Date(DEFAULT_KAMPIONATI_START).getTime() / 1000) + 900;
-      const samples = [
-        { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 0 },
-        { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 400 },
-        { white: 'gzimi26', black: 'zeqa007a', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 820 },
-        { white: 'zeqa007a', black: 'gzimi26', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 1200 },
-        { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 1800 },
-        { white: 'zeqa007a', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 2400 },
-        { white: 'gzimi26', black: 'zeqa007a', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 3000 },
-        { white: 'fitast', black: 'gzimi26', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 3500 },
-        { white: 'gzimi26', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 4000 },
-        { white: 'fitast', black: 'gzimi26', wRes: 'd', bRes: 'd', tc: 'rapid', offset: 4600 },
-        { white: 'agon80', black: 'fitast', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 5100 },
-        { white: 'fitast', black: 'agon80', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 5600 },
-        { white: 'zeqa007a', black: 'memiixk', wRes: 'd', bRes: 'd', tc: 'blitz', offset: 6100 },
-        { white: 'memiixk', black: 'rrezz1', wRes: 'w', bRes: 'l', tc: 'bullet', offset: 6600 },
-        { white: 'ditiii110', black: 'agon80', wRes: 'w', bRes: 'l', tc: 'rapid', offset: 7200 },
-        { white: 'rrezz1', black: 'ditiii110', wRes: 'l', bRes: 'w', tc: 'blitz', offset: 7800 },
-        { white: 'agon80', black: 'memiixk', wRes: 'w', bRes: 'l', tc: 'blitz', offset: 8400 },
-        { white: 'ditiii110', black: 'gzimi26', wRes: 'l', bRes: 'w', tc: 'rapid', offset: 9000 }
-      ];
-      return samples.map((d, idx) => ({
-        key: `sample_${idx}`,
-        white: d.white,
-        black: d.black,
-        whiteResult: d.wRes,
-        blackResult: d.bRes,
-        whiteOutcome: d.wRes === 'w' ? 'checkmated' : (d.wRes === 'd' ? 'agreed' : 'resigned'),
-        blackOutcome: d.bRes === 'w' ? 'win' : (d.bRes === 'd' ? 'agreed' : 'resigned'),
-        time_class: d.tc,
-        end_time: baseTs + d.offset,
-        url: '',
-        pgn: ''
-      }));
-    }
-
     async function scanAllPlayers() {
       if (state.isScanning) return;
       state.isScanning = true;
@@ -1068,17 +1031,9 @@
           scanProgressBar.style.width = `${pct}%`;
         }
 
-        const mergedGames = new Map(
-          state.allGroupGames
-            .filter(game => !game.key.startsWith('sample_'))
-            .map(game => [game.key, game])
-        );
+        const mergedGames = new Map(state.allGroupGames.map(game => [game.key, game]));
         for (const game of groupGames) mergedGames.set(game.key, game);
         const allGames = [...mergedGames.values()];
-        if (allGames.length === 0) {
-          allGames.push(...buildOfflineSampleGames());
-          appendLog('U ngarkuan lojërat shembull për preview.');
-        }
 
         allGames.sort((a, b) => (b.end_time || 0) - (a.end_time || 0));
         state.players = newPlayers;
@@ -1092,8 +1047,7 @@
       } catch (err) {
         appendLog(`Gabim: ${err.message}`);
         if (state.allGroupGames.length === 0) {
-          const cachedKampionatiGames = loadCachedKampionatiGames();
-          state.allGroupGames = cachedKampionatiGames.length ? cachedKampionatiGames : buildOfflineSampleGames();
+          state.allGroupGames = loadCachedKampionatiGames();
         }
       } finally {
         state.isScanning = false;
@@ -2233,7 +2187,7 @@
     document.getElementById('menuScanBtn').addEventListener('click', () => { setMobileMenu(false); scanAllPlayers(); });
     menuArchiveSlider.addEventListener('input', () => { monthsSelect.value = menuArchiveSlider.value; updateArchiveRangeLabel(); });
     archiveRangeSlider.addEventListener('input', () => { monthsSelect.value = archiveRangeSlider.value; updateArchiveRangeLabel(); });
-    monthsSelect.addEventListener('change', () => { updateArchiveRangeLabel(); scanAllPlayers(); });
+    monthsSelect.addEventListener('change', updateArchiveRangeLabel);
     periodSelect.addEventListener('change', () => setRangeMode(periodSelect.value));
     specificDayInput.addEventListener('change', (e) => { state.specificDay = e.target.value; recomputeLeague(); renderAllViews(); });
     specificWeekInput.addEventListener('change', (e) => { state.specificWeek = e.target.value; recomputeLeague(); renderAllViews(); });
@@ -2260,7 +2214,8 @@
     });
 
     const cachedKampionatiGames = loadCachedKampionatiGames();
-    state.allGroupGames = cachedKampionatiGames.length ? cachedKampionatiGames : buildOfflineSampleGames();
+    state.allGroupGames = cachedKampionatiGames;
+    lastScanLabel.textContent = cachedKampionatiGames.length ? 'Të dhëna të ruajtura' : 'Nuk ka lojëra të ruajtura';
     updateArchiveRangeLabel();
     renderRosterChips();
     populateSelects();
@@ -2271,8 +2226,6 @@
     if (isKampionatiStandaloneUrl()) {
       enterKampionatiStandalone();
     }
-
-    scanAllPlayers().catch(() => {});
   </script>
 </body>
 </html>
