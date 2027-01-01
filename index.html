@@ -1009,7 +1009,21 @@
           try {
             const archivesData = await fetchJson(`https://api.chess.com/pub/player/${encodeURIComponent(lower)}/games/archives`, 8000);
             const archives = Array.isArray(archivesData.archives) ? archivesData.archives : [];
-            const selected = Number.isFinite(maxArchives) ? archives.slice(-maxArchives) : archives;
+            let selected = archives;
+            if (Number.isFinite(maxArchives)) {
+              const historyCutoff = new Date();
+              historyCutoff.setMonth(historyCutoff.getMonth() - maxArchives);
+              const historyMonth = new Date(historyCutoff.getFullYear(), historyCutoff.getMonth(), 1);
+              const tournamentStart = new Date(state.kampionatiStart || DEFAULT_KAMPIONATI_START);
+              const tournamentMonth = new Date(tournamentStart.getFullYear(), tournamentStart.getMonth(), 1);
+              const firstArchiveMonth = historyMonth < tournamentMonth ? historyMonth : tournamentMonth;
+              selected = archives.filter(archiveUrl => {
+                const match = archiveUrl.match(/\/(\d{4})\/(\d{2})\/?$/);
+                if (!match) return true;
+                const archiveMonth = new Date(Number(match[1]), Number(match[2]) - 1, 1);
+                return archiveMonth >= firstArchiveMonth;
+              });
+            }
 
             for (const archiveUrl of selected) {
               try {
